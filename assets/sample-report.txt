@@ -1,0 +1,37 @@
+KOLVREN  /  FICTIONAL EXAMPLE  /  LEDGERLY  /  BASELINE
+Pro assessment · 12 Nov 2026 · Staging build v1.8
+Scope: customer invoice access, paid exports and AI allowances.
+
+Two findings require attention before new workspaces are invited. One further
+action addresses spending controls. All three remain open at this baseline.
+A retest of a specific version is needed to verify progress.
+
+This is an illustrative record only. Other workflows, third-party systems,
+production infrastructure and later changes are outside its scope.
+It does not certify a product, an organization or ongoing security.
+
+KV-01 · INVOICES CROSS WORKSPACES · Critical · Open
+Owner: Backend
+Impact: A customer could read a different company’s invoice, including its billing address and amount due.
+Evidence: In staging, a member of Cedar received the synthetic Birch invoice. Both companies had separate accounts. We stopped after confirming the mismatch.
+Fix: Require current workspace membership in the server’s invoice lookup. Apply the same rule to the document download. Deny access if the membership check is missing.
+Assistant prompt: Constrain invoice reads and PDF downloads to the authenticated member’s workspace. Use the current server session. Add regression tests for the owner, another workspace and a former member. Show me the diff before applying it.
+Acceptance: An active Birch member can view the test invoice. Cedar and a former Birch member receive no invoice data.
+
+KV-02 · PAID EXPORTS SURVIVE DOWNGRADE · High · Open
+Owner: Billing
+Impact: A customer who moves to the free plan can keep exporting paid reports, costing you subscription revenue.
+Evidence: The test subscription ended in the billing sandbox. The interface removed the export button, but a scheduled job still delivered the paid export.
+Fix: Use the current server-side entitlement when an export is queued and when it runs. Reconcile billing events before the next scheduled job.
+Assistant prompt: Add a shared plan check to export scheduling and execution. Keep the existing billing signature validation. Test an active account, a downgrade at period end and a job queued before that downgrade.
+Acceptance: A paid account can export. After its paid period expires, no queued or new paid export is delivered.
+
+KV-03 · AI USAGE HAS NO TEAM LIMIT · Medium · Open
+Owner: Platform
+Impact: One busy workspace could use the shared AI allowance and interrupt service for other customers.
+Evidence: The staging configuration had a global spending cap. There was no per-workspace allowance in the request handler. We used a mock provider with zero billed requests.
+Fix: Reserve usage against a workspace allowance on the server before calling the provider. Add an owner alert and explain the limit in the app.
+Assistant prompt: Introduce an atomic workspace budget check before AI requests. Use a provider stub to test parallel requests at the limit. Include clear user feedback and preserve the global cap.
+Acceptance: With a mock provider, a team at its allowance receives a limit message and incurs no further calls. Other teams keep working.
+
+Review every proposed change with a human before merging.

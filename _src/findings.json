@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Invoices cross workspaces",
+    "area": "Access control",
+    "severity": "Critical",
+    "owner": "Backend",
+    "impact": "A customer could read a different company’s invoice, including its billing address and amount due.",
+    "evidence": "In staging, a member of Cedar received the synthetic Birch invoice. Both companies had separate accounts. We stopped after confirming the mismatch.",
+    "fix": "Require current workspace membership in the server’s invoice lookup. Apply the same rule to the document download. Deny access if the membership check is missing.",
+    "prompt": "Constrain invoice reads and PDF downloads to the authenticated member’s workspace. Use the current server session. Add regression tests for the owner, another workspace and a former member. Show me the diff before applying it.",
+    "test": "An active Birch member can view the test invoice. Cedar and a former Birch member receive no invoice data.",
+    "result": "The owner retained access. Both unrelated test users were denied on the page and PDF."
+  },
+  {
+    "title": "Paid exports survive downgrade",
+    "area": "Payments",
+    "severity": "High",
+    "owner": "Billing",
+    "impact": "A customer who moves to the free plan can keep exporting paid reports, costing you subscription revenue.",
+    "evidence": "The test subscription ended in the billing sandbox. The interface removed the export button, but a scheduled job still delivered the paid export.",
+    "fix": "Use the current server-side entitlement when an export is queued and when it runs. Reconcile billing events before the next scheduled job.",
+    "prompt": "Add a shared plan check to export scheduling and execution. Keep the existing billing signature validation. Test an active account, a downgrade at period end and a job queued before that downgrade.",
+    "test": "A paid account can export. After its paid period expires, no queued or new paid export is delivered.",
+    "result": "Paid access worked through period end. The expired test account received no further exports."
+  },
+  {
+    "title": "AI usage has no team limit",
+    "area": "AI usage",
+    "severity": "Medium",
+    "owner": "Platform",
+    "impact": "One busy workspace could use the shared AI allowance and interrupt service for other customers.",
+    "evidence": "The staging configuration had a global spending cap. There was no per-workspace allowance in the request handler. We used a mock provider with zero billed requests.",
+    "fix": "Reserve usage against a workspace allowance on the server before calling the provider. Add an owner alert and explain the limit in the app.",
+    "prompt": "Introduce an atomic workspace budget check before AI requests. Use a provider stub to test parallel requests at the limit. Include clear user feedback and preserve the global cap.",
+    "test": "With a mock provider, a team at its allowance receives a limit message and incurs no further calls. Other teams keep working.",
+    "result": "The capped workspace stopped at its allowance. A second test team could still use the mock provider."
+  }
+]

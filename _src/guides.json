@@ -1,0 +1,614 @@
+[
+  {
+    "slug": "lovable-app-security",
+    "title": "Lovable app security before you publish",
+    "description": "Follow a private invoice from a Lovable screen to the database, its attachment and the server action that emails it. Learn what to ask before launch.",
+    "category": "Platform",
+    "minutes": 2,
+    "intro": "Your Lovable app shows each client a tidy list of their invoices. You still need to know who can download the PDFs or send copies by email. Follow one made-up invoice through the whole app. Keep this exercise in a test project you control.",
+    "sections": [
+      {
+        "heading": "Write the rule in customer language",
+        "body": "Start with a single sentence your customer could agree to. For example, “Only active members of a client account can view its invoices, and only its billing lead can email copies.” This gives you a way to judge what Lovable built.",
+        "bullets": [
+          "Create a fictional client with a billing lead and a regular member. Give a second fictional client an entirely separate invoice.",
+          "Decide what should happen when the billing lead leaves. Record who should still have access and who can appoint a replacement."
+        ]
+      },
+      {
+        "heading": "Read the database policies",
+        "body": "For the built-in backend, open Database from More, then Manage and Policies. Row-level security, or RLS, lets the database decide which individual records someone can use. Check each rule against your sentence. A green indicator alone tells you little about whether the rule matches your business.",
+        "bullets": [
+          "Look at who can read, create, edit and delete invoice rows. Keep membership changes under a separate, stricter rule.",
+          "Review Storage policies for the PDFs too. Confirm that private files stay private even when a customer leaves the account. Consider how long any previously issued download links remain usable."
+        ]
+      },
+      {
+        "heading": "Follow the send button",
+        "body": "Ask Lovable for a read-only explanation of the email action. An effective prompt is “Show where the server confirms current billing permissions, chooses the recipient and retrieves the correct PDF. Name the files and any gaps. Leave the code unchanged and omit secret values.”",
+        "bullets": [
+          "Check that the server verifies the user’s identity and permissions for this client before sending. The browser should only display the controls.",
+          "Store the email provider’s private key in Secrets. Ask for a test using a fake mailbox and a rejected action for the regular member."
+        ]
+      },
+      {
+        "heading": "Keep a record of the release",
+        "body": "Open More, then Security. Review findings and dependencies for the version you plan to publish. If the automatic checks miss a business rule you care about, keep that rule as a separate test.",
+        "bullets": [
+          "Save the release date, test results and unresolved questions. Repeat this exercise after changing membership, file sharing or billing.",
+          "If anyone is unsure who can receive a private PDF, leave sending disabled while you settle the rule."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Lovable · Security best practices",
+        "url": "https://docs.lovable.dev/tips-tricks/security-best-practices"
+      },
+      {
+        "title": "Lovable · Database access and policies",
+        "url": "https://docs.lovable.dev/features/database-access"
+      },
+      {
+        "title": "Lovable · Project security view",
+        "url": "https://docs.lovable.dev/features/security-view"
+      }
+    ]
+  },
+  {
+    "slug": "cursor-app-security",
+    "title": "Cursor app security starts before the first edit",
+    "description": "Set boundaries for your coding agent, limit connected tools and make the security decisions in a Cursor change easier to review before you merge.",
+    "category": "Platform",
+    "minutes": 2,
+    "intro": "When you ask Cursor to add an export button, two decisions matter. What can the coding agent reach while it works? What will a customer be allowed to export after you release it? Give each decision its own review.",
+    "sections": [
+      {
+        "heading": "Prepare a clean workspace",
+        "body": "Use a trusted copy of the project and a branch you can throw away. Your agent should be able to build and test the export without reading a real customer record or accessing a production account.",
+        "bullets": [
+          "Replace sensitive examples with a few fictional rows. Keep production credentials and private database dumps outside the development environment.",
+          "Use .cursorignore to exclude sensitive files from ordinary agent context where supported. Terminal commands and connected tools can have separate access. Enforce limits through the environment and account permissions too."
+        ]
+      },
+      {
+        "heading": "Limit what can happen automatically",
+        "body": "Make a short list of the tools the task actually needs. For this export feature, local editing and running tests may be enough. A live database connector or a deployment account would add risk without helping you review the change.",
+        "bullets": [
+          "Keep approval prompts on for commands and external tools. Review the requested operation, its destination and the account it will use.",
+          "If you connect a tool through Model Context Protocol (MCP), give it a narrow test account. Remove the connection after the task if you do not need it again."
+        ]
+      },
+      {
+        "heading": "Ask for a plan you can challenge",
+        "body": "Try this request before asking for code. “Describe the smallest change that lets a workspace owner export approved fields. Explain where ownership is checked, which fields leave the server and how you will test this locally. List any new packages or permissions. Wait for review.”",
+        "bullets": [
+          "Decide which columns belong in the export. Internal notes, hidden fields and private contact details need explicit justification.",
+          "Set the expectation for a regular member, a former owner and an empty workspace. Include a case where an authorized owner succeeds."
+        ]
+      },
+      {
+        "heading": "Review the changes before merging",
+        "body": "Read the actual file changes alongside the plan. Ask a teammate to check anything that changes permissions, introduces a new dependency or uploads data. Keep the export disabled until someone can explain the new behavior.",
+        "bullets": [
+          "Verify the tests use fictional data and exercise the real permission check. Save the results with the change.",
+          "Exclude unrelated edits from the release. Have a separate person or approved release process handle publishing."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Cursor · Agent security",
+        "url": "https://cursor.com/docs/agent/security"
+      },
+      {
+        "title": "Cursor · Ignore files and limitations",
+        "url": "https://cursor.com/docs/context/ignore-files"
+      },
+      {
+        "title": "GitHub · Dependency review",
+        "url": "https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review"
+      },
+      {
+        "title": "OWASP · Secure code review",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      }
+    ]
+  },
+  {
+    "slug": "bolt-app-security",
+    "title": "Bolt app security for paid features",
+    "description": "Find the difference between Bolt’s database and project checks, then review a paid AI feature from the first request to the provider bill.",
+    "category": "Platform",
+    "minutes": 2,
+    "intro": "Imagine your Bolt app sells ten AI summaries a month. The counter on screen says “9 left.” Before selling a plan, make sure the service that pays for each summary knows who is asking, which plan they have and when to stop.",
+    "sections": [
+      {
+        "heading": "Know which check you ran",
+        "body": "Bolt has two similarly named checks. Its database Security page covers database settings, including missing or overly broad row-level policies. The project audit in the Publish menu also reviews code and can make fixes. Availability depends on your plan.",
+        "bullets": [
+          "Record the project version and database connection. If you use an external database, confirm its rules directly with that provider.",
+          "Save a recoverable copy before accepting automatic changes. Read what changed and rerun the feature in an isolated test project."
+        ]
+      },
+      {
+        "heading": "Identify the function that spends money",
+        "body": "In Bolt Cloud, open the database panel and look at Server Functions. Identify the function that calls the AI provider. Ask for a plain-language account of each decision it makes before sending a request.",
+        "bullets": [
+          "Keep the provider credential in Secrets. The browser should receive the result without receiving that credential.",
+          "Have the server confirm the account, current plan and available credits. Limit document size, output length and simultaneous work too. A ten-request limit alone leaves the cost of each request open."
+        ]
+      },
+      {
+        "heading": "Decide when a credit counts",
+        "body": "Write down the policy for a timeout, a retry and an unsuccessful summary. If a job takes the last credit, another job should see that the credit is reserved. Ask the developer how the service keeps its count consistent.",
+        "bullets": [
+          "Use a fake AI provider and a test account with one credit. Ask for automated checks covering a completed job, a duplicate submission and a failed job.",
+          "Compare the completed work, provider calls and credit balance with your policy. A refund of a customer credit can still leave a real provider expense."
+        ]
+      },
+      {
+        "heading": "Give yourself a way to pause",
+        "body": "Prepare for the day your usage graph jumps. Pick someone who can disable new summaries independently of sign-in and billing. Write down how customers will know what is happening.",
+        "bullets": [
+          "Review aggregate usage and errors without saving the original documents in logs. Set an alert and a separate enforced spending limit where available.",
+          "Record when the check ran and who will review it next time you change models, plans or pricing."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Bolt · Project security checks",
+        "url": "https://support.bolt.new/building/security"
+      },
+      {
+        "title": "Bolt · Database security settings",
+        "url": "https://support.bolt.new/bolt-cloud/database/security"
+      },
+      {
+        "title": "Bolt · Server functions",
+        "url": "https://support.bolt.new/bolt-cloud/database/server-functions"
+      },
+      {
+        "title": "Bolt · Secrets",
+        "url": "https://support.bolt.new/bolt-cloud/database/secrets"
+      },
+      {
+        "title": "OWASP · Unbounded consumption",
+        "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+      }
+    ]
+  },
+  {
+    "slug": "replit-app-security",
+    "title": "Replit app security from Preview to Publish",
+    "description": "Review the production settings, secrets, database changes and visibility of your Replit app before giving customers the published link.",
+    "category": "Platform",
+    "minutes": 2,
+    "intro": "Your booking app works in Replit Preview. Publishing creates a separate deployment, and the settings that kept the demo private deserve a second look. Make a release sheet with two columns, one for Preview and one for the published app.",
+    "sections": [
+      {
+        "heading": "Choose the audience first",
+        "body": "Write who should be able to reach each part of the product. A public booking form, a staff calendar and a private customer history have different audiences, even when they share the same web address.",
+        "bullets": [
+          "Review the visibility and domain in Publishing. If this is an internal pilot, confirm that the chosen option limits access to the people you intended.",
+          "Keep permission checks inside the app for staff actions. Record the expected destination for sign-in and password recovery on the published domain."
+        ]
+      },
+      {
+        "heading": "Compare configuration by name",
+        "body": "In your release sheet, list the names of the settings needed for sign-in, email and payments. Beside each, note the intended account or environment. Never write down the secret value itself.",
+        "bullets": [
+          "Check production Secrets in Publishing separately from the Project Editor. A working preview can still leave the published app missing a credential.",
+          "Confirm that test email recipients, sample administrators and development shortcuts have been removed from the release. Missing settings should disable the affected feature safely."
+        ]
+      },
+      {
+        "heading": "Review what happens to bookings",
+        "body": "Replit distinguishes development data from production data in its managed database workflow. Before you approve a database change, ask what happens to existing bookings and whether the previous app version will still understand them.",
+        "bullets": [
+          "Rehearse a change with fictional records in development. Include an old booking without the new fields, a canceled booking and a future reservation.",
+          "Record the backup and recovery plan for the live database. Restoring earlier application code may leave the newer database structure in place."
+        ]
+      },
+      {
+        "heading": "Verify the published version",
+        "body": "Review the available security checks in Publishing before you release. After an authorized deployment, use your own test accounts for a small check of the published experience, with no real payments or customer notifications.",
+        "bullets": [
+          "Confirm the public page opens, a staff account reaches its assigned calendar and the test customer sees only their own booking.",
+          "Check deployment errors for leaked personal details or secrets. Save a short record of the result, the deployment version and the person who can pause bookings."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Replit · Publish your app",
+        "url": "https://docs.replit.com/build/publish-your-app"
+      },
+      {
+        "title": "Replit · Troubleshoot publishing",
+        "url": "https://docs.replit.com/build/troubleshooting"
+      },
+      {
+        "title": "Replit · Development and production databases",
+        "url": "https://docs.replit.com/features/data-and-storage/development-and-production"
+      },
+      {
+        "title": "OWASP · Application logging",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+      }
+    ]
+  },
+  {
+    "slug": "supabase-security-review",
+    "title": "A Supabase security review for private files",
+    "description": "Review grants, row-level security, API keys and storage together so a customer’s private file stays attached to the right account.",
+    "category": "Backend",
+    "minutes": 2,
+    "intro": "A private file often lives in two places in Supabase. A database row describes it, and Storage holds the bytes. If your SaaS promises a private workspace, you need an access policy for each place and a clear answer about who can issue a download link.",
+    "sections": [
+      {
+        "heading": "Map the two records",
+        "body": "Imagine a signed proposal in a client portal. Sketch the relationships between the client, current members, proposal row and stored PDF. Agree on what a member can do and what changes when they leave.",
+        "bullets": [
+          "List who may view the title, download the file, upload a revision and delete the proposal. These can be four different decisions.",
+          "Choose who can move a proposal to another workspace. If you never need transfers, have the application prevent ordinary users from changing that relationship."
+        ]
+      },
+      {
+        "heading": "Separate grants from row policies",
+        "body": "Grants determine whether a database role can perform an operation on a table. Row-level security (RLS) narrows that access to particular rows. Review both for every exposed table involved, including memberships and file metadata.",
+        "bullets": [
+          "Remove unnecessary grants and enable RLS on tables in exposed schemas. Tie allowed operations to verified identity and current membership.",
+          "For edits, ask how the policy checks both the original row and the proposed new values. If someone can change ownership freely, an otherwise narrow read rule may be insufficient."
+        ]
+      },
+      {
+        "heading": "Confirm how the file is delivered",
+        "body": "A public bucket lets anyone with a public file URL download it. Use a private bucket for client documents. For authenticated downloads, review the policies on storage.objects as well as those on the proposal table.",
+        "bullets": [
+          "If the app creates a signed link, verify the requester’s permission first. Treat the link as a temporary credential and give it a short useful lifetime.",
+          "Document what happens to existing links when access changes. If you need an immediate cutoff, prefer downloads with a fresh permission check each time."
+        ]
+      },
+      {
+        "heading": "Check the account behind each operation",
+        "body": "Supabase publishable keys are intended for client use with appropriate policies. A secret key or legacy service_role key has elevated privileges and can bypass RLS. Keep these on trusted servers and review the authorization around each use.",
+        "bullets": [
+          "Ask for automated checks in a test project with fictional workspaces. Cover a legitimate download, a former member and a user from a different workspace.",
+          "Record the results separately for metadata, file delivery and link creation. Recheck all three after changing the sharing model."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Supabase · Row-level security",
+        "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+      },
+      {
+        "title": "Supabase · Storage buckets",
+        "url": "https://supabase.com/docs/guides/storage/buckets/fundamentals"
+      },
+      {
+        "title": "Supabase · API keys",
+        "url": "https://supabase.com/docs/guides/getting-started/api-keys"
+      }
+    ]
+  },
+  {
+    "slug": "firebase-security-review",
+    "title": "A Firebase security review you can repeat",
+    "description": "Build a small set of tests for Firestore and Cloud Storage rules, and see where App Check, API keys and server permissions fit.",
+    "category": "Backend",
+    "minutes": 2,
+    "intro": "Say a customer saves a private note and attaches a photo. In Firebase, the note might live in Cloud Firestore and the photo in Cloud Storage. Agree on who should see each item, then turn that decision into tests you can run before the next release.",
+    "sections": [
+      {
+        "heading": "Put the visible key in context",
+        "body": "A Firebase client API key identifies your project to Firebase services. It does not decide who can read a customer’s note. Concentrate on the access rules, then review the key’s restrictions and the services it can reach.",
+        "bullets": [
+          "Keep service account credentials private. Use separate restricted keys for other Google APIs, particularly billable services outside Firebase.",
+          "App Check can help reject requests from unrecognized apps when enforced. You still need to identify the person using the app and apply the rules for their data."
+        ]
+      },
+      {
+        "heading": "Write down four expected outcomes",
+        "body": "Use fictional accounts called Jo and Sam in the Local Emulator Suite. Give Jo one note and one photo. Start with a private-by-default design, then have your developer capture these four expectations in repeatable tests.",
+        "bullets": [
+          "Jo can read the note and see the photo. Jo can change the note text without changing its owner.",
+          "Sam can sign in but has no permission to read Jo’s note or fetch its private photo.",
+          "A signed-out visitor receives neither item.",
+          "An ordinary edit cannot reassign the note to another account."
+        ]
+      },
+      {
+        "heading": "Confirm which rules the tests use",
+        "body": "Check that the emulator loads the intended Firestore and Storage rules. If the rules are missing from its configuration, the emulator can start with open access. A test that expects a denial helps catch a missing rule file.",
+        "bullets": [
+          "Keep both rule files and their tests in the same review as the feature. Include list views and new attachments when those are part of the product.",
+          "Save the test output with the exact version of the rules. Before launch, compare it with what you plan to deploy to the production project."
+        ]
+      },
+      {
+        "heading": "Review server work separately",
+        "body": "Cloud Firestore server client libraries use Google Cloud credentials and bypass Firestore Security Rules. This matters if a scheduled task or backend function creates a weekly digest of private notes.",
+        "bullets": [
+          "Limit the service account’s permissions through Identity and Access Management. Check how the backend selects the intended account and recipient.",
+          "Use a fake mail service to test the digest independently. A passing set of app rules tests cannot establish who receives a server-generated email."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Firebase · API keys",
+        "url": "https://firebase.google.com/docs/projects/api-keys"
+      },
+      {
+        "title": "Firebase · Basic security rules",
+        "url": "https://firebase.google.com/docs/rules/basics"
+      },
+      {
+        "title": "Firebase · Local rules testing",
+        "url": "https://firebase.google.com/docs/rules/unit-tests"
+      },
+      {
+        "title": "Firebase · Firestore rules and server access",
+        "url": "https://firebase.google.com/docs/firestore/security/rules-conditions"
+      },
+      {
+        "title": "Firebase · App Check",
+        "url": "https://firebase.google.com/docs/app-check"
+      }
+    ]
+  },
+  {
+    "slug": "ai-generated-code-security",
+    "title": "How to review AI-generated code before merging",
+    "description": "Turn an AI-generated change into a small, reviewable decision. Check new dependencies, permission changes and the evidence behind a passing test.",
+    "category": "Launch",
+    "minutes": 2,
+    "intro": "The request was simple. “Let support staff resend an invitation.” The proposed update touches your email provider, adds a package and changes a shared permissions helper. Here is how to decide whether that change belongs in the next release.",
+    "sections": [
+      {
+        "heading": "Compare the change with the request",
+        "body": "Write the expected behavior in one sentence before reading the agent’s summary. For example, “Support can resend an existing invitation to its original address while it is still valid.” Treat every extra capability as a separate product decision.",
+        "bullets": [
+          "Group the changed files by purpose. Separate the interface, permission checks, email handling, tests and configuration.",
+          "Ask why each shared helper changed and which other features call it. Separate unrelated cleanup so a reviewer can see exactly what will ship."
+        ]
+      },
+      {
+        "heading": "Account for every new dependency",
+        "body": "A short import can bring in a chain of additional packages. Check what the project already uses for sending email before adding a second provider or client library.",
+        "bullets": [
+          "Confirm the package name and installation guidance with the original publisher. Compare changes to the package manifest and the file that pins exact versions.",
+          "Check any new build scripts, known issues and required access. Ask what leaves your system and whether that data already goes to an approved provider."
+        ]
+      },
+      {
+        "heading": "Read what the tests actually prove",
+        "body": "Ask for a local test using fictional accounts and a fake email delivery service. The test should exercise the actual invitation decision. If a test substitutes an automatic approval for that decision, its passing result tells you very little.",
+        "bullets": [
+          "Confirm that eligible support staff can send one message to the original recipient and that an expired invitation stays inactive.",
+          "Check that an ordinary user cannot trigger the support action. Include a test that a revoked invitation remains revoked after a retry.",
+          "Have someone compare the new tests with the original requirements and check whether any earlier checks disappeared."
+        ]
+      },
+      {
+        "heading": "Leave a useful review note",
+        "body": "A good note lets a teammate understand the decision without rereading a long chat. Keep it next to the proposed change so the next reviewer can see which assumptions still matter.",
+        "bullets": [
+          "Example note — “Support may resend an active invite to its existing address. The server checks role and status. Local tests covered expired and revoked invitations. Bulk sends are outside this change.”",
+          "Add the release owner, any untested behavior and how to turn the feature off. Get a second review if the change grants wider access than you expected."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "GitHub · Responsible use of coding agents",
+        "url": "https://docs.github.com/en/copilot/responsible-use/agents"
+      },
+      {
+        "title": "OWASP · Secure code review",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      },
+      {
+        "title": "GitHub · Dependency review",
+        "url": "https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review"
+      }
+    ]
+  },
+  {
+    "slug": "saas-security-assessment",
+    "title": "How to scope a SaaS security assessment",
+    "description": "Choose workflows, define boundaries and compare security proposals using a subscription change that affects an entire workspace.",
+    "category": "Launch",
+    "minutes": 2,
+    "intro": "A customer cancels a paid workspace. The subscription ends next Friday, two teammates have reports waiting and a scheduled export runs every Monday. What should still work? Your answer gives a security reviewer a far better starting point than a list of screens.",
+    "sections": [
+      {
+        "heading": "Choose the business decision",
+        "body": "Start with the mistake you could least afford. A SaaS team might care most about one company seeing another company’s reports, a former employee keeping access or a canceled plan continuing to run expensive jobs.",
+        "bullets": [
+          "Choose one workflow and name its beginning and end. For a downgrade, start with the billing owner requesting a change and end when future exports follow the new limits.",
+          "List the people and services involved. Include the billing owner, ordinary member, former member, payment provider and scheduled worker."
+        ]
+      },
+      {
+        "heading": "Agree on the expected timeline",
+        "body": "A cancellation request and loss of access can happen on different dates. Decide what happens at the end of the paid period, during any grace period and after payment resumes. Give the reviewer this timeline.",
+        "bullets": [
+          "Ask how the server learns about billing changes. For Stripe, include verification of webhook signatures and handling of duplicate or out-of-order notifications in the review.",
+          "Specify which workspace is affected. Someone who belongs to two companies should keep the correct permissions and subscription in each.",
+          "Ask for an example covering work that was already queued when the customer’s access changed."
+        ]
+      },
+      {
+        "heading": "Put authorization in writing",
+        "body": "Name the application version, permitted test environment, allowed activities and excluded systems. Use an isolated environment, fictional customers and payment-provider test mode. Only authorize work on systems you have authority to include.",
+        "bullets": [
+          "Set dates, a contact who can stop the work and a route for urgent findings. Agree how access will be granted and removed.",
+          "Confirm what the reviewer keeps, how the report is delivered and when working material is deleted. Leave passwords and customer records out of ordinary email."
+        ]
+      },
+      {
+        "heading": "Compare offers using one question",
+        "body": "Ask each provider what you would receive if the scheduled export still ran a week after cancellation. A useful answer explains the affected accounts, impact, evidence, recommended change and what would count as a successful fix.",
+        "bullets": [
+          "Separate items that were verified, items that failed and areas the reviewer did not cover. Ask who owns the follow-up and whether a retest is included.",
+          "If a buyer requires a specific audit or certification, obtain the written requirement first. Compare it with the proposed scope before purchasing a narrower review."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "OWASP · Application Security Verification Standard",
+        "url": "https://asvs.owasp.org/"
+      },
+      {
+        "title": "Stripe · Subscription lifecycle events",
+        "url": "https://docs.stripe.com/billing/subscriptions/webhooks"
+      },
+      {
+        "title": "Stripe · Webhook delivery and verification",
+        "url": "https://docs.stripe.com/webhooks"
+      },
+      {
+        "title": "OWASP · Authorization",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      }
+    ]
+  },
+  {
+    "slug": "vibe-coding-security",
+    "title": "Vibe coding security for nontechnical founders",
+    "description": "Turn a working prototype into a short list of decisions you can verify, even if you never read the code. Includes prompts for your builder.",
+    "category": "Launch",
+    "minutes": 2,
+    "intro": "Every part of your demo works when you sign in as the owner. What changes when you invite a customer? You can start answering that question with a pencil, a fictional customer and a few precise requests to your builder.",
+    "sections": [
+      {
+        "heading": "Draw the line between a draft and an action",
+        "body": "Suppose your product takes meeting notes, drafts a follow-up and emails it to a client. Draw three boxes on paper, one for each step. Under each box, write what private information it needs, what it can change and who gets to approve it.",
+        "bullets": [
+          "Reading notes requires access to one customer’s meeting. Drafting a message may send those notes to a model provider.",
+          "Sending puts a copy outside your product. Decide who must see the final text and recipient before anything leaves the app."
+        ]
+      },
+      {
+        "heading": "Ask for an explanation before another edit",
+        "body": "Try this prompt with your builder. “Do not change the app. In plain language, tell me where the meeting notes go, how long copies last, who can read them and which service can send mail. List what you cannot confirm. Leave out credentials and real data.”",
+        "bullets": [
+          "Compare its answers with the settings in your own accounts. A confident answer without an identifiable setting or test belongs on your list of open questions.",
+          "Ask whether drafting can work without permission to send. Limit each connection to the smallest useful job."
+        ]
+      },
+      {
+        "heading": "Rehearse with a fictional meeting",
+        "body": "Use a private test copy, pretend notes and a fake email service. Make the text of the notes ordinary customer content. The app should apply your permission rules independently of anything a document or model suggests.",
+        "bullets": [
+          "Ask the builder to show the draft, the approval step and the final recipient. Cancel once and confirm the test mailbox stays empty.",
+          "Ask what happens if the recipient changes after approval. A consequential change should require a fresh decision.",
+          "Keep the feature in draft-only mode if you cannot confirm who authorizes delivery."
+        ]
+      },
+      {
+        "heading": "Write a handoff for the next change",
+        "body": "Record one business rule, how you checked it and the part you still need help with. This becomes a clear brief for a developer or reviewer.",
+        "bullets": [
+          "Example — “A workspace owner must approve the exact recipient and text. We checked cancellation with a fake mailbox. We still need to confirm how long the model provider retains drafts.”",
+          "Repeat the rehearsal when you change models, connect another inbox or let an assistant take a new action."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "OWASP · Limiting AI agent permissions",
+        "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+      },
+      {
+        "title": "OWASP · Handling untrusted model input",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+      },
+      {
+        "title": "OWASP · Authorization",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      }
+    ]
+  },
+  {
+    "slug": "pre-launch-security-checklist",
+    "title": "A pre-launch security checklist for your first customer",
+    "description": "Make a release decision with checks for account access, private data, payments, AI usage and recovery. Keep a record of what is still unknown.",
+    "category": "Launch",
+    "minutes": 3,
+    "intro": "Put your release name, date and decision owner at the top of a page. For each item below, mark it confirmed, open or outside this release. Add a short reason and a link to private evidence. Use test accounts and fictional data in an environment you are authorized to use.",
+    "sections": [
+      {
+        "heading": "Who can sign in and change access?",
+        "body": "Start with the accounts that could change the whole product. A founder often controls the domain, deployment, email, billing and database through different services.",
+        "bullets": [
+          "Enable multifactor authentication for privileged accounts. Store recovery options safely and identify a backup owner.",
+          "Review administrator and collaborator lists. Remove obsolete access and verify that removing a team member also ends their access to private work.",
+          "Confirm that sign-in and recovery return customers to the right domain. Use a test mailbox to check the full recovery journey."
+        ]
+      },
+      {
+        "heading": "Where does private information go?",
+        "body": "Choose one piece of customer data, such as a receipt, and follow every copy. Include the database, downloadable file, email, analytics and diagnostic logs.",
+        "bullets": [
+          "Confirm that server and database permissions match your customer promise. Include a separate fictional workspace in the permission tests.",
+          "Review file access and expiry for shared links. Keep tokens, private documents and payment details out of logs.",
+          "Store private service credentials on the server. If one was exposed, revoke or rotate it with the provider and investigate its use."
+        ]
+      },
+      {
+        "heading": "What can trigger a charge?",
+        "body": "List every action that costs you or a customer money. Mark the items outside your product’s scope so they do not obscure the decisions that matter.",
+        "bullets": [
+          "Check successful payment, cancellation and failed renewal in the provider’s test mode. Confirm that access follows verified payment state.",
+          "For paid AI calls, enforce limits on usage and request size. Name someone who can pause expensive jobs and verify the alert reaches them.",
+          "Require approval for consequential actions such as sending mail or changing a subscription."
+        ]
+      },
+      {
+        "heading": "Can you recover from a bad release?",
+        "body": "Choose a realistic problem, such as a release that prevents customers from saving changes. Walk through who notices, who responds and what you would tell a customer.",
+        "bullets": [
+          "Restore a backup in an isolated environment and record how long it takes. Confirm which records and files the backup covers.",
+          "Write down the last working version, how to pause the affected feature and how to contact the person responsible for recovery."
+        ]
+      },
+      {
+        "heading": "Make the decision explicit",
+        "body": "Bring unresolved items to the launch owner. If customer privacy, billing authority or recovery is uncertain, hold the affected feature until someone can verify it. A checklist cannot establish that an application is secure.",
+        "bullets": [
+          "For every open item, name an owner, a due date and the evidence that would close it.",
+          "Record the release decision and remaining limits. Repeat the relevant checks after changing permissions, payments, storage or AI tools."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "OWASP · Multifactor authentication",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+      },
+      {
+        "title": "OWASP · Secrets management",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      },
+      {
+        "title": "Stripe · Subscription webhooks",
+        "url": "https://docs.stripe.com/billing/subscriptions/webhooks"
+      },
+      {
+        "title": "OWASP · AI usage limits",
+        "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+      },
+      {
+        "title": "AWS · Test data recovery",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_periodic_recovery_testing_data.html"
+      }
+    ]
+  }
+]

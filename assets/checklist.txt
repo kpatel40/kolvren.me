@@ -1,0 +1,81 @@
+K O L V R E N                                       PRE-LAUNCH CHECKLIST
+------------------------------------------------------------------------
+A private worksheet for a release you control
+
+Release  ____________________    Date  ____________________
+Owner    ____________________    Next review  _____________
+The most important customer action  ____________________________________
+
+HOW TO USE THIS SHEET
+
+Mark each item Y for evidence you can point to, N for work left to do,
+? for an open question or a dash for a feature you do not ship. Mark the
+decision separately from the evidence. Keep customer data, passwords,
+private keys and live links out of this document.
+
+Use fictional accounts and records in a test environment you control.
+Obtain written permission before inviting anyone to review a system.
+
+01  CHECK FIRST
+------------------------------------------------------------------------
+
+[ ] Publishing access
+    Every account able to change the live service has a named owner and
+    a second sign-in factor. Former team members have lost access.
+    Evidence reference  ____________________    Owner  _________________
+
+[ ] Secret credentials
+    Private credentials stay on the server. The team has reviewed what
+    reaches the browser, source files and logs. Exposed keys are revoked.
+    Evidence reference  ____________________    Owner  _________________
+
+[ ] Customer accounts
+    Define which roles may read or edit each private record. Include
+    tests showing both permitted and denied actions for two test users.
+    Evidence reference  ____________________    Owner  _________________
+
+[ ] Private files
+    The original document and its preview both have access rules.
+    The team knows when previously issued sharing links stop working.
+    Evidence reference  ____________________    Owner  _________________
+
+[ ] Paid access
+    The server verifies payment status. Confirm when access starts and
+    ends for a trial, a downgrade and a cancellation in billing test mode.
+    Evidence reference  ____________________    Owner  _________________
+
+[ ] AI features
+    Bound each user's AI actions and spending. Confirm with simulated
+    requests that sensitive actions need the correct authorization.
+    Evidence reference  ____________________    Owner  _________________
+
+02  BEFORE RELEASE
+------------------------------------------------------------------------
+
+[ ] Recovery
+    Rehearse reverting a change and restoring synthetic records in a
+    separate environment. Record who can do it and how long it took.
+    Evidence reference  ____________________    Owner  _________________
+
+03  EVERY UPDATE
+------------------------------------------------------------------------
+
+[ ] Changes and dependencies
+    Assign a reviewer to new code, packages, permissions and security
+    alerts. Record which decisions are still open and who follows up.
+    Evidence reference  ____________________    Owner  _________________
+
+04  DECISION RECORD
+------------------------------------------------------------------------
+
+What remains open?  ___________________________________________________
+What must change before release?  _____________________________________
+Responsible person  ______________________   Due date  _________________
+What would prove the change worked?  __________________________________
+Decision and reviewer  ___________________   Recheck date  _____________
+
+This is a self-review. It provides no independent verification or
+guarantee of security. Revisit it whenever the app changes.
+
+Personalize this worksheet at https://kolvren.me/check/
+Read the guide at https://kolvren.me/guides/pre-launch-security-checklist/

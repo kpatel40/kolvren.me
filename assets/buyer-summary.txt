@@ -1,0 +1,11 @@
+KOLVREN  /  FICTIONAL EXAMPLE  /  LEDGERLY  /  BASELINE
+Pro assessment · 12 Nov 2026 · Staging build v1.8
+Scope: customer invoice access, paid exports and AI allowances.
+
+Two findings require attention before new workspaces are invited. One further
+action addresses spending controls. All three remain open at this baseline.
+A retest of a specific version is needed to verify progress.
+
+This is an illustrative record only. Other workflows, third-party systems,
+production infrastructure and later changes are outside its scope.
+It does not certify a product, an organization or ongoing security.
