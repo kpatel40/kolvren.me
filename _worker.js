@@ -40,9 +40,11 @@ export default {
   if(field('fax')||!topics.has(topic)||!name||name.length>80||/[\r\n]/.test(name)||email.length>254||!/^[-a-z0-9._+]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)||message.length<10||message.length>2000)return reply(400)
   if(throttle(request.headers.get('CF-Connecting-IP')||'unknown'))return reply(429)
   if(!env.CONTACT_RECIPIENT)return reply(503)
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),11500)
   try{
     const response=await fetch('https://formsubmit.co/ajax/'+encodeURI(env.CONTACT_RECIPIENT),{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(11500),
+      method:'POST',redirect:'manual',signal:controller.signal,
       headers:{'Content-Type':'application/json','Accept':'application/json','Origin':'https://kolvren-review.pages.dev','Referer':'https://kolvren-review.pages.dev/contact/'},
       body:JSON.stringify({name,email,topic,message,_subject:'Kolvren | '+topic,_url:'https://kolvren-review.pages.dev/contact/'})
     })
@@ -51,6 +53,7 @@ export default {
     if(!body)return reply(502,'unexpected-format')
     if(/activat|confirm your email|verification required/i.test(body.message||''))return reply(503,'activation-needed')
     return String(body.success)==='true'?reply(200):reply(502,'declined')
-  }catch(error){return error.name==='TimeoutError'?reply(504,'timeout'):reply(502,'unreachable')}
+  }catch(error){return controller.signal.aborted?reply(504,'timeout'):reply(502,'unreachable')}
+  finally{clearTimeout(timer)}
  }
 }
