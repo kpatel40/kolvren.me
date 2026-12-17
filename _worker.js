@@ -20,7 +20,8 @@ export default {
   }
   const origin=request.headers.get('Origin')
   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'}
-  const reply=status=>{
+  const reply=(status,code)=>{
+    if(code)headers['X-Contact-Status']=code
     const accepted=status===200
     if(request.headers.get('Accept')?.includes('text/html')){
       return new Response((accepted?'Thank you. Your message was accepted for delivery.':'Delivery could not be confirmed. Please go back and try again later.'),{status,headers:{...headers,'Content-Type':'text/plain; charset=UTF-8'}})
@@ -42,12 +43,14 @@ export default {
   try{
     const response=await fetch('https://formsubmit.co/ajax/'+encodeURI(env.CONTACT_RECIPIENT),{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(11500),
-      headers:{'Content-Type':'application/json','Accept':'application/json','Referer':'https://kolvren-review.pages.dev/contact/'},
+      headers:{'Content-Type':'application/json','Accept':'application/json','Origin':'https://kolvren-review.pages.dev','Referer':'https://kolvren-review.pages.dev/contact/'},
       body:JSON.stringify({name,email,topic,message,_subject:'Kolvren | '+topic,_url:'https://kolvren-review.pages.dev/contact/'})
     })
-    const body=await response.json()
-    if(/activat|confirm your email|verification required/i.test(body.message||''))return reply(503)
-    return reply(response.ok&&String(body.success)==='true'?200:502)
-  }catch{return reply(502)}
+    if(!response.ok)return reply(502,'relay-'+response.status)
+    const body=await response.json().catch(()=>null)
+    if(!body)return reply(502,'unexpected-format')
+    if(/activat|confirm your email|verification required/i.test(body.message||''))return reply(503,'activation-needed')
+    return String(body.success)==='true'?reply(200):reply(502,'declined')
+  }catch(error){return error.name==='TimeoutError'?reply(504,'timeout'):reply(502,'unreachable')}
  }
 }
