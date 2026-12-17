@@ -263,7 +263,8 @@ footer a:hover{color:white}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 /* Reading and interactive report layouts */
-.art:after{inset:0}
+.art:after{inset:-5% 0}
+.stack{position:relative;background:var(--dark)}
 .pitch h1{letter-spacing:-.06em}
 .catalog,.report-section,.under,.selfcheck .under{padding-bottom:76px}
 .catalog .grid{margin:0}

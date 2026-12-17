@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 const read=file=>readFileSync('_src/'+file,'utf8')
-const write=(file,html)=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file,html+'\n')}
+const write=(file,html)=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file,html.trimEnd()+'\n')}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const domain='https://kolvren.me'
 const routes=[]
@@ -24,7 +24,7 @@ const header=`<a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Primary" id="primary">${dropdown('Products',products)}
 <a href="/pricing/">Pricing</a><a href="/sample-report/">Sample report</a><a href="/agencies/">Agencies</a>${dropdown('Resources',resources)}<a class="mobile-contact" href="/contact/">Contact</a></nav>
 <div class="navend"><a href="/contact/">Contact</a>${btn('/check/','Free check','light compact','ArrowUpRight')}</div></div></header>`
-const footer=`<footer class="night"><div class="wrap"><div class="footrow"><div>${brand}<p>Security reviews for AI-built apps.</p><a href="mailto:hello@kolvren.me">hello@kolvren.me</a></div>
+const footer=`<footer class="night"><div class="wrap"><div class="footrow"><div>${brand}<p>Security reviews for AI-built apps.</p><a href="/contact/">Send a message ↗</a></div>
 <div><strong>Products</strong>${links(products)}</div><div><strong>Explore</strong>${links([['Sample report','/sample-report/'],...resources])}</div>
 <div><strong>Kolvren</strong>${links([['About','/about/'],['Contact','/contact/'],['Trust center','/trust/'],['Disclosure','/disclosure/'],['Brand assets','/brand/']])}</div></div>
 <div class="footnote"><span>© 2026 Kolvren</span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>`
@@ -35,7 +35,7 @@ function page(path,title,description,content,{script='',schema,cta=true,noIndex=
  const fullTitle=esc(title+(path==='/'?'':' · Kolvren'))
  if(!noIndex)routes.push(url)
  const data={'@context':'https://schema.org','@graph':[
- {'@type':'Organization','@id':domain+'/#company',name:'Kolvren',url:domain+'/',logo:domain+'/assets/avatar.png',email:'hello@kolvren.me'},
+ {'@type':'Organization','@id':domain+'/#company',name:'Kolvren',url:domain+'/',logo:domain+'/assets/avatar.png',contactPoint:{'@type':'ContactPoint',contactType:'customer service',url:domain+'/contact/'}},
  {'@type':'WebPage',name:title,url,description,isPartOf:{'@type':'WebSite',url:domain+'/',name:'Kolvren'}},...schema?[schema]:[]]}
  write(path.endsWith('.html')?path.slice(1):path.slice(1)+'index.html',`<!doctype html>
 <html lang="en"><head>
@@ -66,7 +66,7 @@ const faq=[
  ['Can you fix the issues too?', 'Every review includes instructions. Implementation is separate. A remediation engagement starts at $1,500 for one agreed change, a pull request and a focused retest. You approve the merge.'],
  ['What if I need a retest?', 'Launch includes acceptance criteria for you to check. Pro includes one combined retest of reported items requested within 30 calendar days of delivery. New features and further cycles need a new scope.'],
  ['What happens if I cancel or the scope is missed?', 'Cancel before kickoff for a full refund of the assessment fee. If a contracted check is missing, tell us within seven days of delivery. We complete it within five business days of receiving access or refund that line of work at its agreed price.'],
- ['How does monthly billing work?', 'After a baseline review, you can request a monthly plan. Work is scheduled on submission. Unused reviews expire each cycle. Cancel by emailing hello@kolvren.me before renewal. Access to the service continues through the paid period.'],
+ ['How does monthly billing work?', 'After a baseline review, you can request a monthly plan. Work is scheduled on submission. Unused reviews expire each cycle. Cancel through the contact form before renewal. Access to the service continues through the paid period.'],
  ['Can I send the report to a buyer?', 'Pro includes a separate summary suitable for buyers. It identifies the reviewed release, scope, limitations and retest date when applicable. Keep the full technical report private. This is not a compliance certificate.'],
  ['Which projects are a fit?', 'Web apps and SaaS where we can isolate a customer journey using test data. Tell us about regulated data or special procurement needs first. We will confirm fit before any commitment. Native devices, infrastructure audits and formal certifications are outside these plans.']
 ]
@@ -210,41 +210,28 @@ page('/faq/','Frequently asked questions','Practical questions about access, pri
 
 // Company pages. Keep booking, payment and authorization separate from an email inquiry.
 {
- const mail = '<a href="mailto:hello@kolvren.me">hello@kolvren.me</a>'
+ const mail = '<a href="/contact/">the contact form</a>'
  const company = {cls:'company-page',cta:false}
- const inquiry = `<section id="request-draft" class="wrap" aria-label="Prepare an email" hidden>
-  <div>
-    <label for="request-plan">What are you interested in?</label>
-    <select id="request-plan">
-      <option value="General">Help choosing a review</option>
-      <option value="Launch">Launch · $499 once</option>
-      <option value="Pro">Pro · $1,499 once</option>
-      <option value="Continuous">Continuous · $299/month</option>
-      <option value="Agency">Agency · $1,199/month</option>
-      <option value="Remediation">Remediation · From $1,500</option>
-    </select>
-    <label for="request-stack">Tools you use <small>Optional</small></label>
-    <input id="request-stack" maxlength="70" placeholder="Lovable, Supabase, Stripe" autocomplete="off" aria-describedby="request-warning">
-    <label for="request-time">When do you need a review? <small>Optional</small></label>
-    <select id="request-time">
-      <option value="">No date yet</option>
-      <option>Within two weeks</option><option>This month</option><option>Later this quarter</option><option>Ongoing releases</option>
-    </select>
-    <label for="request-goal">What should we look at? <small>Optional</small></label>
-    <textarea id="request-goal" maxlength="250" rows="3" autocomplete="off" placeholder="We want to check who can download a private invoice before we onboard our first client." aria-describedby="request-warning"></textarea>
-    <p id="request-warning">Keep this general. Leave out passwords, keys, code, private links, customer records and sensitive findings. We’ll agree on a private channel first.</p>
-  </div>
-  <div class="draft-preview">
-    <label for="request-message">${I('Mail')} Your email draft</label>
-    <textarea id="request-message" readonly rows="10"></textarea>
-    <p>This page only prepares a draft. Review it and send it from your email account. No booking or payment takes place here.</p>
-    <div class="actions"><a id="request-open" class="btn red" href="mailto:hello@kolvren.me">Open email app ${I('ArrowUpRight')}</a>
-    <button type="button" id="request-copy" class="btn outline">${I('Copy')} Copy draft</button></div>
-    <p id="request-status" role="status"></p>
-  </div>
- </section>`
- page('/contact/','Contact Kolvren','Prepare a security review request for Kolvren. Tell us about your stack, timing and one workflow without sharing sensitive information.',
-   title('Contact','Tell us what you’re shipping.',`Start with one question about your app. Prepare a message below or email ${mail} directly.`)
+ const inquiry = `<form action="https://kolvren-review.pages.dev/api/contact" method="post" id="inquiry" class="wrap">
+ <div><label for="sender">Your name</label><input name="name" id="sender" autocomplete="name" required maxlength="80">
+ <label for="reply">Your email</label><input type="email" name="email" autocomplete="email" id="reply" required maxlength="254">
+ <label for="topic">What can we help with?</label>
+ <select name="topic" id="topic">
+ <option value="General">General question</option>
+ <option value="Launch">Launch review</option><option value="Pro">Pro review</option>
+ <option value="Continuous">Continuous</option><option value="Agency">Agency</option>
+ <option value="Remediation">Remediation</option><option value="Privacy">Privacy request</option>
+ <option value="Disclosure">Responsible disclosure</option><option value="Billing">Billing or cancellation</option>
+ </select>
+ <div hidden><label for="fax">Leave empty</label><input name="fax" id="fax" tabindex="-1" autocomplete="off"></div>
+ </div>
+ <div><label for="message">Your message</label>
+ <textarea name="message" id="message" rows="6" minlength="10" maxlength="2000" placeholder="Tell us about your app, your timeline or a question you have." required aria-describedby="contact-tip"></textarea>
+ <p id="contact-tip">Leave out credentials, customer data and sensitive details. See our <a href="/privacy/">privacy policy</a>.</p>
+ <div class="actions"><button class="btn red" type="submit">Send message ${I('ArrowRight')}</button></div>
+ <p id="request-status" role="status" tabindex="-1"></p></div></form>`
+ page('/contact/','Contact Kolvren','Message Kolvren about your next release, pricing or a security review.',
+   title('Contact','Tell us what you’re shipping.','Send a question about your app. We’ll reply to the address you provide.')
    +inquiry+paragraph('What happens next','We agree on the scope.','We discuss the outcome you need, the proposed reviewer, required access, price and available dates. You decide whether to proceed. Only the system owner can authorize a review.','/pricing/','Compare the plans'),
    {...company,script:'contact'})
 
@@ -255,7 +242,7 @@ page('/faq/','Frequently asked questions','Practical questions about access, pri
      ['Before you commit','Ask us for the proposed reviewer’s identity, relevant experience and role, along with the contracting details. Confirm those details and any buyer requirements in writing before sharing access.'],
      ['During the review','A person compares the behavior you expect with evidence from the approved environment. We separate confirmed observations from unanswered questions.'],
      ['After the handoff','Your team controls implementation. Where we also propose a fix, we identify our role and the scope of the follow-up check. You can choose a separate reviewer.']
-   ]))+paragraph('Get in touch','Bring a release question.',`For questions about review fit, qualifications or working together, reach Kolvren at ${mail}.`,'/contact/','Prepare a request'),company)
+   ]))+paragraph('Get in touch','Bring a release question.',`For questions about review fit, qualifications or working together, use ${mail}.`,'/contact/','Send a message'),company)
 
  page('/trust/','Kolvren trust center','Understand authorization, confidentiality, handling of assessment evidence, access boundaries and reporting options.',
    title('Trust center','You control the scope.','Decide what we can review, who can see the evidence and when access ends. Agree on those terms before anyone connects to your app.',btn('/methodology/','Review method','red')+sample())+
@@ -270,19 +257,19 @@ page('/faq/','Frequently asked questions','Practical questions about access, pri
      ['Closeout','Revoke temporary credentials and remove reviewer access. Follow the written evidence deletion schedule. Arrange fresh access for a later retest if needed.']
    ]))+
    paragraph('Public materials','Understand the limits.','The free check is based on your answers. Sample records and the portal are fictional. A paid assessment applies only to the authorized version and workflows. Kolvren does not issue compliance certificates or guarantee ongoing security.','/privacy/','Read the privacy policy')+
-   paragraph('Report a concern','Contact us privately.',`For a concern about this site, contact ${mail} with a short description and no sensitive evidence. For an active engagement, use the agreed escalation contact.`,'/disclosure/','Responsible disclosure'),company)
+   paragraph('Report a concern','Contact us privately.',`For a concern about this site, use ${mail} with a short description and no sensitive evidence. For an active engagement, use the agreed escalation contact.`,'/disclosure/','Responsible disclosure'),company)
 
- page('/privacy/','Privacy policy','How Kolvren handles self-check answers, website requests, email drafts, inquiries and assessment evidence.',
+ page('/privacy/','Privacy policy','How Kolvren handles self-check answers, website requests, contact messages and assessment evidence.',
    title('Privacy policy / 17 December 2026','Your information.','You can read the guides, use the self-check and explore the demo without registering or providing contact details.')+
    block('While browsing','What stays on your device',rows([
      ['Readiness check and demo','The site keeps answers and demo changes in page memory. It sends no answers to Kolvren and creates no user account. Reloading resets the experience. Files you download and text you copy remain under your control.'],
      ['Sharing','The default share text omits your answers, stack and results. You can choose to add the overall percentage and date. The detailed action plan contains your answers and is intended for private use.'],
-     ['Hosting and analytics','This site sets no marketing cookies and includes no third-party analytics scripts. Hosting providers process requests to deliver pages. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages documents IP logging</a> for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.']
+     ['Hosting and analytics','Hosting providers process requests to serve the site and limit abuse. The review site runs on Cloudflare Pages. This site sets no marketing cookies or third-party analytics scripts.']
    ]))+
    block('Contact and projects','What you choose to send',rows([
-     ['Contact drafts','The composer prepares your draft locally. Opening your email app passes the draft to that app. If you send the message, email providers process it and we receive your address and message. We use them to respond and discuss the work.'],
+     ['Contact form','When you submit the form, Cloudflare processes your request and FormSubmit relays your name, email, topic and message to our inbox. We use these details to respond. Providers may retain records under their own policies. Read the <a href="https://formsubmit.co/privacy.pdf">FormSubmit privacy terms</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>. Do not send sensitive evidence.'],
      ['Project records','Before a paid review we agree on access, evidence, approved tools, recipients and deletion timing. Keep credentials and personal records out of inquiry emails. Project material is for the agreed engagement.'],
-     ['Retention and requests',`Keep correspondence only as needed to handle the inquiry, engagement and applicable record obligations. To ask about access, correction or deletion of information held by Kolvren, email ${mail}. We may need to confirm your identity first.`]
+     ['Retention and requests',`We keep correspondence only as needed to handle the inquiry, engagement and applicable record obligations. To ask about access, correction or deletion of information held by Kolvren, use ${mail}. We may need to confirm your identity first.`]
    ])),company)
 
  page('/terms/','Terms of service','Read the limits of the free check, engagement terms, scope commitment, cancellation and retesting policies.',
@@ -296,11 +283,11 @@ page('/faq/','Frequently asked questions','Practical questions about access, pri
      ['Scope commitment',faq[7][1]+' The proposal allocates fees by check. A completed check can yield no findings.'],
      ['Retests and implementation',faq[6][1]+' Implementing changes requires a separate quote. Remediation includes a focused retest of the agreed change. You control approval and release.'],
      ['Monthly services',faq[8][1]+' Continuous requires a paid baseline. Agency requires separate authorization and assessment for each covered app. Neither plan provides emergency response.'],
-     ['Questions',`Review the <a href="/pricing/">plan limits</a> and <a href="/privacy/">privacy policy</a> before proceeding. For scope questions or cancellation, email ${mail} with your agreement reference and no sensitive evidence.`]
+     ['Questions',`Review the <a href="/pricing/">plan limits</a> and <a href="/privacy/">privacy policy</a> before proceeding. For scope questions or cancellation, use ${mail} with your agreement reference and no sensitive evidence.`]
    ])),company)
 
  page('/disclosure/','Responsible disclosure','How to report a potential security issue with kolvren.me privately and avoid exposing customer information.',
-   title('Responsible disclosure','Report a concern privately.',`If you notice a potential security issue on kolvren.me, email ${mail}. Use “Kolvren security report” as the subject and leave sensitive details out of the first message.`,btn('mailto:hello@kolvren.me?subject=Kolvren%20security%20report','Prepare a report','red','Mail'))+
+   title('Responsible disclosure','Report a concern privately.',`If you notice a potential security issue on kolvren.me, use ${mail}. Select Responsible disclosure and leave sensitive details out of the first message.`,btn('/contact/?plan=Disclosure','Report a concern','red','Mail'))+
    block('Reporting process','What to include',rows([
      ['Describe what you noticed','Include the public page path without query parameters, approximate time and time zone, expected behavior and a brief description of the possible impact. Provide a way to reach you.'],
      ['Protect private information','Stop if you encounter information that belongs to someone else. Do not access more, copy data or send credentials, personal details or unredacted screenshots. Request a private channel for any necessary follow-up.'],

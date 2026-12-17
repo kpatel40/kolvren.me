@@ -1,0 +1,7 @@
+/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://kolvren-review.pages.dev; connect-src 'self' https://kolvren-review.pages.dev; frame-ancestors 'none'
