@@ -1,59 +1,94 @@
-// Cloudflare Pages. Only CONTACT_RECIPIENT in encrypted server settings determines delivery.
-const allowed=new Set(['https://kolvren-review.pages.dev','https://kolvren.me','https://www.kolvren.me','http://127.0.0.1:4173','http://localhost:4173'])
-const topics=new Set(['General','Launch','Pro','Continuous','Agency','Remediation','Privacy','Disclosure','Billing'])
-const recent=new Map()
-const legacy={'/about.html':'/about/','/contact.html':'/contact/','/guide.html':'/guides/pre-launch-security-checklist/','/services.html':'/products/'}
-function throttle(ip){
-  const now=Date.now()
-  const seen=(recent.get(ip)||[]).filter(t=>now-t<300000)
-  if(seen.length>=4)return true
-  if(recent.size>=1000)recent.delete(recent.keys().next().value)
-  recent.set(ip,[...seen,now])
-  return false
+// Advanced-mode Pages function. No public read or payment endpoints.
+const live=['https://kolvren.me','https://www.kolvren.me']
+const preview='https://kolvren-review.pages.dev'
+const origins=new Set([...live,preview])
+const plans={Launch:[49900,'$499 once'],Pro:[149900,'$1,499 once'],Continuous:[29900,'$299 per month after baseline'],Agency:[119900,'$1,199 per month after baselines'],Remediation:[null,'from $1,500 by quote']}
+const topics=new Set([...Object.keys(plans),'General','Privacy','Disclosure','Billing'])
+const sources=new Set(['direct','email','agency','search','producthunt','referral','unknown'])
+const events=new Set(['visit','check_start','check_complete','sample_interaction','plan_select','brief_copy','brief_download'])
+const redirect={'/about.html':'/about/','/contact.html':'/contact/','/guide.html':'/guides/pre-launch-security-checklist/','/services.html':'/products/'}
+const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),v=>v.toString(16).padStart(2,'0')).join('')
+async function notice(env,ref,plan,test){
+ if(!env.CONTACT_RECIPIENT)return 'manual'
+ const label=plans[plan]?.[1]||'Question'
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11500)
+ try{
+  const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(env.CONTACT_RECIPIENT).replace('%40','@'),{
+   method:'POST',redirect:'manual',signal:controller.signal,
+   headers:{'Content-Type':'application/json',Accept:'application/json',Origin:preview,Referer:preview+'/contact/'},
+   body:JSON.stringify({name:'Kolvren',_subject:'Kolvren '+(test?'TEST ':'')+ref+' | '+plan,_url:preview+'/contact/',reference:ref,plan,price:label,message:'Saved in Cloudflare D1, kolvren-requests. Review scope and reply from the protected record. No payment or testing authorization.'})
+  })
+  if(!r.ok)return 'relay-'+r.status
+  const data=await r.json().catch(()=>null)
+  if(!data)return 'unexpected-format'
+  if(/activat|confirm your email|verification required/i.test(data.message||''))return 'activation-needed'
+  return String(data.success)==='true'?'relay-accepted':'declined'
+ }catch{return controller.signal.aborted?'timeout':'unreachable'}
+ finally{clearTimeout(timer)}
 }
 export default {
- async fetch(request,env){
-  const url=new URL(request.url)
-  if(url.pathname!=='/api/contact'){
-    if(Object.hasOwn(legacy,url.pathname))return Response.redirect(new URL(legacy[url.pathname],url),301)
-    return env.ASSETS.fetch(request)
+ async fetch(request,env,ctx){
+  const url=new URL(request.url),route=url.pathname
+  if(!route.startsWith('/api/')){
+   if(Object.hasOwn(redirect,route))return Response.redirect(new URL(redirect[route],url),301)
+   return env.ASSETS.fetch(request)
   }
   const origin=request.headers.get('Origin')
-  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'}
-  const reply=(status,code)=>{
-    if(code)headers['X-Contact-Status']=code
-    const accepted=status===200
-    if(request.headers.get('Accept')?.includes('text/html')){
-      return new Response((accepted?'Thank you. Your message was accepted for delivery.':'Delivery could not be confirmed. Please go back and try again later.'),{status,headers:{...headers,'Content-Type':'text/plain; charset=UTF-8'}})
-    }
-    return Response.json({accepted},{status,headers})
+  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer'}
+  function reply(status,ref,plan){
+   const accepted=status===200
+   if(request.headers.get('Accept')?.includes('text/html')){
+    const msg=accepted?'Kolvren received '+ref+' · '+plan+' '+(plans[plan]?.[1]||'')+'. Save this reference. We will reply after review. No payment or booking was made.':'Could not save this message. Go back, check the fields and try again.'
+    return new Response(msg,{status,headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}})
+   }
+   return Response.json({accepted,ref,plan},{status,headers})
   }
-  if(!allowed.has(origin))return reply(403)
+  if(!origins.has(origin))return reply(403)
   headers['Access-Control-Allow-Origin']=origin
   if(request.method!=='POST')return reply(405)
-  if(!request.headers.get('Content-Type')?.startsWith('application/x-www-form-urlencoded'))return reply(415)
-  const length=Number(request.headers.get('Content-Length'))
-  if(!length||length>26000)return reply(413)
-  const data=new URLSearchParams(await request.text())
-  const field=k=>(data.get(k)||'').trim()
-  const name=field('name'),email=field('email'),message=field('message'),topic=field('topic')
-  if(field('fax')||!topics.has(topic)||!name||name.length>80||/[\r\n]/.test(name)||email.length>254||!/^[-a-z0-9._+]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)||message.length<10||message.length>2000)return reply(400)
-  if(throttle(request.headers.get('CF-Connecting-IP')||'unknown'))return reply(429)
-  if(!env.CONTACT_RECIPIENT)return reply(503)
-  const controller=new AbortController()
-  const timer=setTimeout(()=>controller.abort(),11500)
+  if(!['/api/contact','/api/request','/api/events'].includes(route))return reply(404)
+  if(!/^application\/x-www-form-urlencoded(?:;|$)/i.test(request.headers.get('Content-Type')||''))return reply(415)
+  const size=Number(request.headers.get('Content-Length')),metric=route==='/api/events'
+  if(!size||size>(metric?230:26000))return reply(413)
+  const data=new URLSearchParams(await request.text()),get=k=>(data.get(k)||'').trim()
+  const source=sources.has(get('source'))?get('source'):'unknown'
+  const test=live.includes(origin)?0:1,now=Date.now(),created=new Date(now).toISOString()
+  const plan=get('topic'),review=route==='/api/request',email=get('email').toLowerCase()
+  const name=get('name'),workflow=get('message'),stack=get('stack'),target=get('target')
+  if(metric){
+   if(!events.has(get('event'))||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(get('sid'))||[...data.keys()].some(k=>!['source','sid','event'].includes(k)))return reply(400)
+  }else{
+   if(get('fax')||!topics.has(plan)||(!review&&!name)||name.length>80||/[\r\n]/.test(name+stack)||email.length>254||!/^[-a-z0-9._+]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)||workflow.length<10||workflow.length>(review?650:2000)||stack.length>100)return reply(400)
+   if(review&&(!Object.hasOwn(plans,plan)||get('amount')||get('price')||get('paid')||(target&&(!/^\d{4}-\d{2}-\d{2}$/.test(target)||isNaN(Date.parse(target))||new Date(target).toISOString().slice(0,10)!==target))))return reply(400)
+  }
+  if(!env.DB)return reply(503)
+  const stmt=(s,...params)=>env.DB.prepare(s).bind(...params)
   try{
-    const response=await fetch('https://formsubmit.co/ajax/'+encodeURI(env.CONTACT_RECIPIENT),{
-      method:'POST',redirect:'manual',signal:controller.signal,
-      headers:{'Content-Type':'application/json','Accept':'application/json','Origin':'https://kolvren-review.pages.dev','Referer':'https://kolvren-review.pages.dev/contact/'},
-      body:JSON.stringify({name,email,topic,message,_subject:'Kolvren | '+topic,_url:'https://kolvren-review.pages.dev/contact/'})
-    })
-    if(!response.ok)return reply(502,'relay-'+response.status)
-    const body=await response.json().catch(()=>null)
-    if(!body)return reply(502,'unexpected-format')
-    if(/activat|confirm your email|verification required/i.test(body.message||''))return reply(503,'activation-needed')
-    return String(body.success)==='true'?reply(200):reply(502,'declined')
-  }catch(error){return controller.signal.aborted?reply(504,'timeout'):reply(502,'unreachable')}
-  finally{clearTimeout(timer)}
+   const bucket=Math.floor(now/300000)
+   const key=await digest([env.CONTACT_RECIPIENT||'',request.headers.get('CF-Connecting-IP')||'unknown',bucket,metric].join('|'))
+   const rate=await stmt('INSERT INTO limits(key,expires,hits) VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits',key,now+600000).first()
+   if(rate.hits>(metric?120:8))return reply(429)
+   if(rate.hits===1)await stmt('DELETE FROM limits WHERE expires < ?',now).run()
+   if(metric){
+    await stmt('INSERT OR IGNORE INTO events(sid,event,created_at,source,test) VALUES(?,?,?,?,?)',get('sid'),get('event'),created,source,test).run()
+    return reply(200)
+   }
+   const fingerprint=await digest(JSON.stringify([plan,email,workflow,stack,target]))
+   const ref='KV-'+crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase()
+   const cutoff=new Date(now-86400000).toISOString()
+   const row=await stmt('INSERT INTO requests(ref,created_at,plan,amount,email,name,workflow,stack,target,source,test,fingerprint) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM requests WHERE fingerprint=? AND test=? AND created_at>=?) RETURNING ref',ref,created,plan,plans[plan]?.[0]??null,email,name,workflow,stack,target,source,test,fingerprint,fingerprint,test,cutoff).first()
+   if(!row){
+    const prior=await stmt('SELECT ref FROM requests WHERE fingerprint=? AND test=? AND created_at>=? LIMIT 1',fingerprint,test,cutoff).first()
+    return prior?reply(200,prior.ref,plan):reply(503)
+   }
+   const notify=async()=>{
+    const state=test&&email!==env.CONTACT_RECIPIENT?.toLowerCase()?'test-only':await notice(env,ref,plan,test)
+    await stmt('UPDATE requests SET delivery=? WHERE ref=?',state,ref).run()
+   }
+   const task=notify().catch(()=>{}) // The protected queue remains authoritative if mail fails.
+   if(ctx?.waitUntil)ctx.waitUntil(task)
+   else await task
+   return reply(200,ref,plan)
+  }catch{return reply(503)}
  }
 }

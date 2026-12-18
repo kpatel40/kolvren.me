@@ -6,7 +6,7 @@
 #check .ck-progress li:first-child{padding-top:0}
 #check .ck-progress span{display:grid;place-items:center;width:30px;height:30px;font:500 12px var(--mono);background:#eeeeec;border-radius:5px}
 #check .ck-progress [aria-current]{font-weight:630;color:var(--ink)}
-#check .ck-progress [aria-current] span{color:#fff;background:var(--red)}
+#check .ck-progress [aria-current] span{color:#fff;background:#c9271b}
 #check .ck-done span{color:#fff;background:var(--ink)}
 #check .ck-guide{display:flex;align-items:flex-start;gap:9px;font-size:14px;margin-top:22px;max-width:28ch}
 #check .ck-guide svg{margin-top:3px;flex:none}
@@ -37,19 +37,39 @@
 #check .ck-radio span{justify-content:center;font-size:14px;padding:12px 8px;min-height:46px}
 #check .ck-radio input:checked+span::before{content:'';height:5px;width:9px;border:solid currentColor;border-width:0 0 1.8px 1.8px;transform:translateY(-1px) rotate(-45deg)}
 #check .ck-missing legend,#check #ck-error{color:#b12016}
-#check #ck-error:empty,#check #ck-status:empty{display:none}
+#check #ck-error:empty,#check [role=status]:empty{margin:0}
 #check .ck-footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;border-top:1px solid var(--line);padding-top:24px;margin-top:32px}
 #check .ck-row~.ck-footer{margin-top:0}
 #check #ck-error:not(:empty)+.ck-footer{margin-top:20px}
 #check .ck-footer>:last-child{margin-left:auto}
 #check .ck-restart{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:520;letter-spacing:-.01em;font-size:14px;min-height:44px}
 #check .ck-restart:hover{color:var(--ink);text-decoration:underline}
-#check .ck-tally{background:#111214;color:#fff;padding:clamp(22px,4vw,40px);border-radius:10px}
+#check .ck-outcome{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#check .ck-tally,#check .ck-offer{display:flex;align-items:flex-start;flex-direction:column;min-width:0;padding:clamp(19px,3vw,30px);border-radius:12px}
+#check .ck-tally{background:#111214;color:#fff}
 #check .ck-tally .mini,#check .ck-tally p{color:#d3d3d5}
-#check .ck-tally h2{margin-top:14px;max-width:22ch}
-#check .ck-tally p{margin-top:20px;font-size:15px}
+#check .ck-tally h2{margin-top:14px;max-width:22ch;font-size:clamp(27px,3vw,35px)}
+#check .ck-outcome p{margin-top:16px;font-size:15px;line-height:1.5}
+#check .ck-offer{background:#fff;border:1px solid #cbcbca}
+#check .ck-offer .mini,#check .ck-brief .mini{color:#b12016}
+#check .ck-offer h3{margin:14px 0 0;font-size:clamp(24px,2.25vw,29px)}
+#check .ck-offer .more{margin-top:4px}
+#check .ck-bottom{margin-top:auto;padding-top:18px;width:100%}
+#check .ck-bottom .btn{width:100%;padding-inline:10px;text-align:center;gap:7px;text-wrap:balance}
+#check .ck-bottom p{font-size:13px;margin-top:9px}
+#check .ck-bottom .red,#check .ck-footer .red{background:#cd281b}
+#check .ck-bottom .red:hover,#check .ck-footer .red:hover{background:#ae2014}
+#check .ck-bottom .light:hover{background:#dededc}
+#check .ck-brief{margin-top:22px;border-left:3px solid var(--signal);background:#efefed;padding:clamp(16px,3vw,28px)}
+#check .ck-brief h3{margin:9px 0 12px;font-size:clamp(21px,2vw,25px);line-height:1.25;max-width:44ch}
+#check .ck-brief details{padding:0;border-bottom:0;border-color:#cbcbca}
+#check .ck-brief summary{padding-block:10px 0;gap:10px;font-size:15px}
+#check .ck-brief summary::after{margin-left:auto}
+#check .ck-brief label{display:block;font-weight:550;margin-top:18px}
+#check .ck-brief .ck-hint{margin:5px 0 12px}
+#check .ck-brief .outline{border-color:#919294}
 #check .ck-ticks,#check .ck-counts,#check .ck-counts span{display:flex;align-items:center;gap:5px}
-#check .ck-ticks{margin-top:26px}
+#check .ck-ticks{width:100%;margin-top:20px}
 #check .ck-ticks i{height:9px;border-radius:1px;flex:1}
 #check .ck-counts{font-size:13px;margin-top:12px;flex-wrap:wrap;gap:8px 20px}
 #check .ck-counts span{gap:7px}
@@ -72,12 +92,15 @@
 #check .ck-guidance{padding:7px 0 17px}
 #check .ck-guidance+.ck-guidance{border-top:1px solid var(--line)}
 #check .ck-guidance .more{margin:0;font-size:17px}
-#check .ck-next,#check .ck-share{border-top:1px solid var(--line);margin-top:21px;padding-top:28px}
-#check .ck-next h3,#check .ck-share h3{margin-top:0}
+#check .ck-share{border-top:1px solid var(--line);margin-top:21px;padding-top:28px}
+#check .ck-share h3{margin-top:0}
 #check .ck-share label{display:flex;align-items:center;gap:10px;cursor:pointer;margin:8px 0;min-height:44px;font-size:15px}
 #check .ck-share input{accent-color:var(--ink);height:18px;width:18px;flex:none;margin:0;cursor:pointer;appearance:auto}
-#check #ck-copy{padding:14px 16px;display:block;width:100%;background:white;border:1px solid #919294;border-radius:6px;resize:vertical;margin-bottom:14px;font-size:16px;line-height:1.45}
-#check #ck-status{margin-top:10px}
+#check textarea{padding:14px 16px;display:block;width:100%;background:white;border:1px solid #85868a;border-radius:6px;resize:vertical;margin-bottom:14px;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+#check [role=status]{margin-top:10px;font-size:15px}
+@container (min-width:690px){
+  #check .ck-outcome{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @container (min-width:620px){
   #check .ck-row legend{width:calc(100% - 292px);padding-right:20px}
   #check .ck-radio{clear:none;margin-left:auto;width:292px;padding-top:0}
@@ -93,9 +116,12 @@
   #check .ck-footer .ck-restart:not(:last-child){order:2;width:100%;justify-content:center}
   #check .ck-list li{padding-left:30px}
   #check .ck-counts{gap:8px 12px}
-  #check #ck-copy{min-height:160px}
   #check .ck-radio span{gap:5px;padding-inline:3px}
   #check .actions .btn{width:100%}
+}
+@container (max-width:345px){
+  #check .ck-bottom .red svg{display:none}
+  #check .ck-brief summary{gap:7px}
 }
 @container (max-width:300px){
   #check .ck-tools{grid-template-columns:minmax(0,1fr)}

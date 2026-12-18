@@ -1,0 +1,25 @@
+KOLVREN    /    CLIENT HANDOFF                      kolvren.me/agencies/
+====================================================================
+
+Before you share this note, remove all private information.
+Use a fictional example. Send no credentials, code, customer records or findings.
+
+Example     A Birch member can open and download a Birch invoice.
+            A Cedar member cannot see the same invoice or its PDF.
+Decision    Do both actions follow the same rule for active and former users?
+Evidence    Record the outcome in a protected channel. Share only a summary.
+
+ONE REVIEW
+[ ] Choose the single workflow and the release that matters.
+[ ] Name the system owner, reviewer and approved report recipients privately.
+[ ] Confirm the boundary, temporary accounts and written authorization.
+[ ] Agree on the expected outcome, exceptions and stop contact.
+[ ] Review the report. Assign each fix and check the agreed outcome.
+[ ] Revoke temporary access and confirm evidence handling.
+
+Launch covers one workflow. You verify changes.
+Pro covers up to three workflows and one scoped reviewer retest requested
+within 30 days. Each agency client needs separate authorization and a baseline.
+
+Start with a fictional example at https://kolvren.me/#report
+Ask for a review at https://kolvren.me/request/?plan=Launch&src=agency

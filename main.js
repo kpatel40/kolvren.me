@@ -33,3 +33,64 @@
     })
   }
 })()
+// Minimal operational counts. One row per event per anonymous tab session.
+;(() => {
+ const url=new URL(location.href)
+ if(location.pathname==='/contact/'&&['Launch','Pro','Continuous','Agency','Remediation'].includes(url.searchParams.get('plan'))){
+  location.replace('/request/'+url.search+url.hash);return
+ }
+ let sid='',source='unknown',tracking=false
+ try{
+  if(url.searchParams.get('internal')==='1')sessionStorage.setItem('kv-ignore','1')
+  if(location.hostname==='kolvren.me'||location.hostname==='www.kolvren.me'){
+   tracking=!sessionStorage.getItem('kv-ignore')&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl
+   if(tracking){
+    let link=url.searchParams.get('src')
+    if(!['agency','producthunt','email','referral','search'].includes(link)){
+     const host=document.referrer?new URL(document.referrer).hostname:''
+     link=/^(www\.)?producthunt\.com$/.test(host)?'producthunt':/(^|\.)(google|bing|duckduckgo)\./.test(host)?'search':host&&host!==location.hostname?'referral':'direct'
+    }
+    sid=sessionStorage.getItem('kv-session')||crypto.randomUUID()
+    source=sessionStorage.getItem('kv-source')||link
+    sessionStorage.setItem('kv-session',sid);sessionStorage.setItem('kv-source',source)
+   }
+  }
+ }catch{tracking=false}
+ const seen=new Set()
+ window.kolvrenEvent=event=>{
+  if(!tracking||!sid||seen.has(event))return
+  seen.add(event)
+  fetch('https://kolvren-review.pages.dev/api/events',{method:'POST',body:new URLSearchParams({event,sid,source}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})
+ }
+ window.kolvrenEvent('visit')
+ if(location.pathname==='/request/'&&url.searchParams.has('plan'))window.kolvrenEvent('plan_select')
+ document.addEventListener('click',e=>{
+  if(e.target.closest('a[href^="/request/"]'))window.kolvrenEvent('plan_select')
+  if(e.target.closest('.hot a,[data-report] button'))window.kolvrenEvent('sample_interaction')
+ })
+ window.sendKolvren=async(form,status,onSuccess)=>{
+  const button=form.querySelector('button[type="submit"]')
+  if(button.disabled)return
+  const data=new URLSearchParams(new FormData(form))
+  data.set('source',source)
+  const controls=[...form.elements].filter(x=>!x.disabled)
+  controls.forEach(x=>x.disabled=true)
+  status.textContent='Saving your request…'
+  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),15000)
+  try{
+   const response=await fetch(form.action,{method:'POST',body:data,headers:{Accept:'application/json'},credentials:'omit',signal:abort.signal})
+   const result=await response.json()
+   if(response.ok&&result.accepted&&/^KV-[0-9A-F]{16}$/.test(result.ref)&&result.plan===data.get('topic'))onSuccess(result.ref)
+   else if(response.status===400)status.textContent='Check your email, date and description. Include at least 10 characters.'
+   else if(response.status===429)status.textContent='Too many attempts. Wait five minutes and try again. Your details are still here.'
+   else throw Error('unconfirmed')
+  }catch{
+   status.innerHTML='We couldn’t confirm a save. Your details are still here. Check your connection and retry with the same details. <button type="button" class="more">Try again</button>'
+   status.querySelector('button').onclick=()=>form.requestSubmit()
+  }finally{
+   clearTimeout(timeout)
+   controls.forEach(x=>x.disabled=false)
+   status.focus()
+  }
+ }
+})()

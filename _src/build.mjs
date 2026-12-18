@@ -1,5 +1,6 @@
 // Build with node _src/build.mjs from the repository root. No runtime dependencies.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {dirname} from 'node:path'
 const read=file=>readFileSync('_src/'+file,'utf8')
 const write=(file,html)=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file,html.trimEnd()+'\n')}
@@ -11,7 +12,7 @@ write('assets/ui.svg',`<svg xmlns="http://www.w3.org/2000/svg">${Object.entries(
 const I=(name,size=18)=>`<svg class="ico" width="${size}" height="${size}" aria-hidden="true"><use href="/assets/ui.svg#${name}"/></svg>`
 const brand=`<a class="brand" href="/" aria-label="Kolvren home"><img src="/assets/mark.svg" width="34" height="34" alt="">Kolvren</a>`
 const btn=(href,title,kind='',icon='ArrowRight')=>`<a class="btn ${kind}" href="${href}">${title} ${icon?I(icon):''}</a>`
-const check=()=>btn('/check/','Check my app for free','red')
+const check=()=>btn('/check/','Free 2-minute self-check','red')
 const sample=()=>btn('/sample-report/',I('FileText')+' Sample report','outline','')
 const textLink=(href,title)=>`<a class="more" href="${href}">${title} ${I('ArrowRight',17)}</a>`
 const links=items=>items.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')
@@ -41,7 +42,7 @@ function page(path,title,description,content,{script='',schema,cta=true,noIndex=
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${fullTitle}</title><meta name="description" content="${esc(description)}">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#09090a">
+<meta name="referrer" content="${['/contact/','/request/'].includes(path)?'strict-origin':'no-referrer'}"><meta name="theme-color" content="#09090a">
 ${noIndex?'<meta name="robots" content="noindex">':''}<link rel="canonical" href="${url}">
 <meta property="og:title" content="${fullTitle}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Kolvren">
@@ -68,14 +69,18 @@ const faq=[
  ['What happens if I cancel or the scope is missed?', 'Cancel before kickoff for a full refund of the assessment fee. If a contracted check is missing, tell us within seven days of delivery. We complete it within five business days of receiving access or refund that line of work at its agreed price.'],
  ['How does monthly billing work?', 'After a baseline review, you can request a monthly plan. Work is scheduled on submission. Unused reviews expire each cycle. Cancel through the contact form before renewal. Access to the service continues through the paid period.'],
  ['Can I send the report to a buyer?', 'Pro includes a separate summary suitable for buyers. It identifies the reviewed release, scope, limitations and retest date when applicable. Keep the full technical report private. This is not a compliance certificate.'],
+ ['Who reviews my app?', 'We confirm a named reviewer, relevant experience and availability with you before payment. Ask to see the proposed scope and review method before granting any access.'],
+ ['What if nothing is found?', 'Your report documents the actions checked, expected outcomes, observed results and limits. An empty finding list covers only that version and scope.'],
+ ['What if my launch date moves?', 'Use the contact form with your reference. We will check availability and agree on updated dates in writing. A target date on your request does not reserve a slot.'],
+ ['When should I remove access?', 'Revoke temporary accounts and tokens as soon as the agreed work is complete. Confirm deletion of evidence on the agreed date. Arrange fresh, limited access for any retest.'],
  ['Which projects are a fit?', 'Web apps and SaaS where we can isolate a customer journey using test data. Tell us about regulated data or special procurement needs first. We will confirm fit before any commitment. Native devices, infrastructure audits and formal certifications are outside these plans.']
 ]
 const questions=(n=faq.length)=>`<section class="section wrap split" id="faq"><div>${kick('FAQ')}<h2>Before you start.</h2>${n<faq.length?textLink('/faq/','All questions'):textLink('/contact/','Ask another question')}</div>
 <div class="questions">${faq.slice(0,n).map(([q,a])=>`<details><summary>${q}${I('Plus',21)}</summary><p>${a}</p></details>`).join('')}</div></section>`
 const featureList=items=>`<ul class="checks">${items.map(x=>`<li>${I('Check')} ${x}</li>`).join('')}</ul>`
 const plans=[
- ['Launch','499','Before your first customer.',['One app, one workflow, two test users','Ranked findings and a fix checklist','AI prompts and self-retest steps','3 business days · 7 days of email help'],'Request Launch','/contact/?plan=Launch'],
- ['Pro','1,499','For teams with paying customers.',['Up to three workflows in one app','Everything in Launch, plus a buyer summary','30-minute call and one scoped retest','5 business days · 30 days of email help'],'Request Pro','/contact/?plan=Pro'],
+ ['Launch','499','Before your first customer.',['One app, one workflow, two test users','Ranked findings and a fix checklist','Fix prompts · you retest the changes','3 business days · 7 days of email help'],'Request Launch','/request/?plan=Launch'],
+ ['Pro','1,499','For teams with paying customers.',['Up to three workflows in one app','Ranked fixes, prompts and buyer summary','30-minute call · one reviewer retest requested within 30 days','5 business days · 30 days of email help'],'Request Pro','/request/?plan=Pro'],
  ['Continuous','299','After a Launch or Pro review.',['One small change review per month','One app with a recorded baseline','Monthly history and open action list','3 business days per change · email help'],'Explore Continuous','/continuous/']
 ]
 function pricing(){return `<div class="pricing">${plans.map(([name,price,desc,list,cta,href],i)=>`<article class="plan ${i===1?'night':''}"><h3>${name}</h3><p>${desc}</p><div class="price">$${price} <small>${i===2?'/ month':'once'}</small></div>${featureList(list)}${btn(href,cta,i===1?'red':'outline')}</article>`).join('')}</div>`}
@@ -97,30 +102,30 @@ const concerns=[
 ]
 const cards=items=>`<div class="grid">${items.map(([icon,k,h,p,url])=>`<article>${I(icon,25)}<span class="mini">${k}</span><h3>${h}</h3><p>${p}</p>${url?textLink(url,'Learn more'):''}</article>`).join('')}</div>`
 const tools=[['cursor','Cursor','cursor-app-security'],['lovable','Lovable','lovable-app-security'],['claude','Claude','ai-generated-code-security'],['supabase','Supabase','supabase-security-review'],['replit','Replit','replit-app-security'],['firebase','Firebase','firebase-security-review'],['v0','v0','vibe-coding-security']]
-const stack=`<div class="stack"><div class="wrap"><span class="mini">For apps built with</span><div class="logos">${tools.map(([id,t,slug])=>`<a href="/guides/${slug}/" aria-label="${t} security guide"><img src="/assets/${id}.svg" alt="">${['cursor','lovable','claude','replit'].includes(id)?`<img class="word" src="/assets/${id}-text.svg" alt="${t}">`:id==='v0'?'':t}</a>`).join('')}</div></div></div>`
+const stack=`<div class="stack"><div class="wrap"><span class="mini">Tools founders use</span><div class="logos">${tools.map(([id,t,slug])=>`<a href="/guides/${slug}/" aria-label="${t} security guide"><img src="/assets/${id}.svg" alt="">${['cursor','lovable','claude','replit'].includes(id)?`<img class="word" src="/assets/${id}-text.svg" alt="${t}">`:id==='v0'?'':t}</a>`).join('')}</div></div></div>`
 const layerData=[
  ['Access control','Does each customer see only their own records?','/sample-report/'],
  ['Payments','Will a downgrade stop access to paid features?','/sample-report/?finding=2'],
  ['AI usage','Can one workspace spend your entire AI budget?','/sample-report/?finding=3']
 ]
-const hero=`<div class="night hero-shell" id="top"><section class="hero wrap"><div class="pitch">${kick('Security for AI-built apps')}
-<h1>Your app works.<br>Is it secure<span>?</span></h1>
-<p>Kolvren checks your app for security gaps in customer data, payments, and AI features. Get a clear plan for what to fix before you launch.</p>
-<div class="actions">${check()}${sample()}</div>
-<div class="note">${I('Clock',15)} 2-minute self-check <i></i> No sign-up <i></i> No code access</div></div>
+const hero=`<div class="night hero-shell" id="top"><section class="hero wrap"><div class="pitch">${kick('App security reviews for founders')}
+<h1>Built with AI.<br>Ready to launch<span>?</span></h1>
+<p>Could one customer open another’s invoice? A reviewer checks one workflow in your app and gives you a prioritized fix list.</p>
+<div class="actions">${btn('/request/?plan=Launch','Request a $499 Launch review','red')}${btn('/check/','Free 2-minute self-check','outline','')}</div>
+<div class="note">${I('Clock',16)} Report in 3 business days from kickoff</div>
+<a class="walk" href="#report">Try the invoice example ${I('ArrowRight',15)}</a></div>
 <div class="art" role="group" aria-label="Explore three sample findings">
 <img src="/assets/layers.webp" srcset="/assets/layers-520.webp 520w, /assets/layers-800.webp 800w, /assets/layers.webp 1254w" sizes="(max-width: 740px) 90vw, 43vw" alt="An exploded stack of three application layers" width="1254" height="1254" fetchpriority="high">
-${layerData.map(([label,p,url],i)=>`<div class="hot hot${i}"><button type="button" aria-expanded="false" aria-controls="layer${i}"><span>${I('Plus',14)}</span><b>${label}</b></button><div class="tip" id="layer${i}" hidden>${p}${textLink(url,'See finding')}</div></div>`).join('')}</div>
+${layerData.map(([label,p,url],i)=>`<div class="hot hot${i}"><a href="${url}" aria-label="${label} · See sample finding" title="${p}"><span>${I('ArrowUpRight',14)}</span><b>${label}</b></a></div>`).join('')}</div>
 </section>${stack}</div>`
 const demo=compact=>`<div class="report-host ${compact?'compact-demo':''}" data-report="${compact?'compact':'full'}"><noscript>Enable JavaScript for the sample. <a href="/assets/sample-report.txt">Read the text report</a></noscript></div>`
-page('/','Kolvren — Security reviews for AI-built apps','Find out what to fix before launch. Take a free self-check or request a hands-on assessment of customer access, payments and AI features.',hero+`
-<section id="report" class="wrap section"><div class="section-top"><div>${kick('Interactive sample')}<h2>See what you get.</h2></div><p>Open a finding, inspect the fix, then see how the release changes after a retest.</p></div>${demo(true)}</section>
-<section class="night" id="practice"><div class="wrap section">${kick('What we check')}<h2>Questions a working demo<br>can’t answer.</h2>${cards(concerns)}</div></section>
-${steps}
-<section id="engagements" class="wrap section ruled"><div class="section-top"><div>${kick('Pricing in USD')}<h2>Choose your review.</h2></div>${textLink('/pricing/','Compare all plans')}</div>${pricing()}</section>
-<section class="night" id="rules"><div class="wrap section split"><div>${kick('Trust by design')}<h2>Your app.<br>Your boundaries.</h2></div><div><p class="lead">You decide what’s in scope. Testing starts with written authorization, temporary accounts and synthetic data. Your technical findings stay private.</p>${textLink('/trust/','Visit the trust center')}</div></div></section>
-<section class="wrap section split" id="exposure"><div>${kick('Free readiness check')}<h2>Start with what<br>you know.</h2></div><div><p class="lead">Tell us about your stack and the controls you’ve checked. Get a personal checklist right in your browser. Your answers stay on this page. No scan, login or email required.</p>${check()}</div></section>
-<div class="ruled wrap"></div>${questions(5)}`,{script:'report',cls:'home'})
+const scene=read('invoice.inc')
+page('/','Kolvren — Security reviews for AI-built apps','Request a $499 Launch review for one workflow, try the fictional invoice demo, or get a free private checklist without signing up.',hero+scene+`
+<section class="wrap section ruled split" id="practice"><div>${kick('Who reviews your app')}<h2>A person checks the evidence.</h2></div>
+<div><p class="lead">Before you pay, confirm the reviewer’s name, experience and available dates. After written owner authorization, the reviewer uses temporary accounts and invented data in a test environment.</p><p class="scope-note">You get a private report with the impact, evidence, person responsible and steps to verify each fix. Your team controls any changes.</p>${textLink('/methodology/','See how we work')}</div></section>
+<section id="engagements" class="wrap section ruled"><div class="section-top"><div>${kick('Pricing in USD')}<h2>Choose your review.</h2></div>${textLink('/pricing/','Compare scope and terms')}</div>${pricing()}</section>
+<section class="night" id="rules"><div class="wrap section split"><div>${kick('Free questionnaire')}<h2>Start with what<br>you know.</h2></div><div><p class="lead">Get a checklist and an editable note for your developer. No sign-up or app scan. Your answers stay in this tab.</p>${check()}</div></div></section>
+${questions(5)}`,{script:'invoice',cls:'home',cta:false})
 
 // Reports and free check
 const findings=JSON.parse(read('findings.json'))
@@ -146,11 +151,11 @@ Fix: ${f.fix}
 Assistant prompt: ${f.prompt}
 Acceptance: ${f.test}
 `).join('')+'\nReview every proposed change with a human before merging.')
-const reportHeading=title('Kolvren Pro / Example','Inside a security review.','Explore a fictional SaaS assessment. Select a finding, try a fix and compare retest results. The downloads use fixed sample data and ignore changes you make here.')
+const reportHeading=title('Kolvren Pro / Example','Inside a security review.','Fictional Pro report. Launch covers one workflow and you retest it. Pro includes one reviewer retest requested within 30 days. The text shows the original findings. The PDF includes a fixed retest. Neither changes with the simulation.')
 const reportActions=`<div class="actions under"><a href="/assets/sample-report.pdf" download class="btn">${I('Download')} Sample PDF · includes retest</a>${btn('/demo/','Explore portal demo','outline','ArrowUpRight')}</div>`
-page('/sample-report/','Sample security assessment report','Read a fictional Pro assessment with business impact, developer instructions, an AI prompt and a retest for each finding.',reportHeading+`<section class="wrap report-section">${demo(false)}${reportActions}</section>`,{script:'report'})
-page('/demo/','Customer portal demo','Explore a fictional client workspace with findings, retests, project history and sample onboarding.',title('Portal demonstration','The review workspace.','Try the project switcher or simulate a retest. This is a local demo with fictional data. Nothing is submitted, billed or saved. Reload to reset.')+`<section class="wrap report-section"><div class="report-host" data-report="portal"><noscript>This demo requires JavaScript.</noscript></div></section>`,{script:'report',noIndex:true})
-page('/check/','Free app security readiness check','Answer questions about your app and receive a private, personalized checklist. No login, code or URL needed.',title('Kolvren Free','Your launch check.','Get a prioritized plan in about two minutes. This is a self-assessment. We don’t scan your app or send your answers anywhere.')+`<div id="check" class="wrap"><noscript>For a personalized result, turn on JavaScript. <a href="/assets/checklist.txt">Download the standard checklist</a>.</noscript></div><div class="wrap under">${textLink('/guides/pre-launch-security-checklist/','Read the founder checklist')}</div>`,{script:'check',cta:false,cls:'selfcheck'})
+page('/sample-report/','Sample security assessment report','Read a fictional Pro assessment with business impact, developer instructions, an AI prompt and a retest for each finding.',reportHeading+`<section class="wrap report-section" id="finding">${demo(false)}${reportActions}</section>`,{script:'report'})
+page('/demo/','Customer portal demo','Explore a fictional client workspace with findings, retests, project history and sample onboarding.',title('Portal demonstration','The review workspace.','Try the project switcher or simulate a retest. This is a local demo with fictional data. Nothing is submitted, billed or saved. Reload to reset.')+`<section class="wrap report-section" id="finding"><div class="report-host" data-report="portal"><noscript>Enable JavaScript for this demo or <a href="/assets/sample-report.txt">read the fictional report</a>.</noscript></div></section>`,{script:'report',noIndex:true})
+page('/check/','Free app security readiness check','Answer questions about your app and receive a private, personalized checklist. No login, code or URL needed.',title('Kolvren Free','Your launch check.','A free two-minute questionnaire. Get a checklist and a question for your developer. No sign-up or app scan. Your answers stay in this tab.')+`<div id="check" class="wrap"><noscript>For a personalized result, turn on JavaScript. <a href="/assets/checklist.txt">Download the standard checklist</a>.</noscript></div><div class="wrap under">${textLink('/guides/pre-launch-security-checklist/','Read the founder checklist')}</div>`,{script:'check',cta:false,cls:'selfcheck'})
 const block=(k,h,content)=>`<section class="wrap section ruled split"><div>${kick(k)}<h2>${h}</h2></div><div>${content}</div></section>`
 const paragraph=(k,h,p,href,text)=>block(k,h,`<p class="lead">${p}</p>${href?textLink(href,text):''}`)
 const policy=paragraph('Our scope commitment','You get the checks you agreed to.',faq[7][1]+' Your proposal assigns a price to each check. A clean result is still a delivered review.','/terms/','Read the terms')
@@ -164,7 +169,7 @@ const services=[
  ['CodeXml','From $1,500 once','Remediation','Get an implementation proposal, a pull request and a retest for a defined change.','/remediation/']
 ]
 page('/products/','App security products for founders','Compare the free check, launch review, Pro assessment, monthly release reviews and optional fixes.',title('Products','Start with your next release.','From your first pilot to recurring releases, choose the level of independent review you need.',check()+btn('/pricing/','Compare pricing','outline'))+`<section class="wrap catalog">${cards(services)}</section>`+steps)
-page('/pricing/','Security assessment pricing','Compare $499 Launch and $1,499 Pro security assessments, monthly release reviews, agency plans and remediation.',title('Pricing / USD','A clear scope and a fixed price.','Start free or choose a hands-on review. We confirm fit, access and delivery in writing before you commit.',textLink('/check/','Try the free self-check'))+
+page('/pricing/','Security assessment pricing','Compare $499 Launch and $1,499 Pro security assessments, monthly release reviews, agency plans and remediation.',title('Pricing / USD','A clear scope and a fixed price.','Request a review without paying today. We confirm the reviewer, price, scope and dates before payment. The clock starts at kickoff with written authorization and test access.',textLink('/check/','Try the free self-check'))+
 `<div class="wrap catalog">${pricing()}</div>
 <section id="scope" class="night"><div class="wrap section split"><div>${kick('Defining scope')}<h2>What counts as a workflow?</h2></div><div><p class="lead">One user goal in one app. Viewing and downloading your own invoice counts as one. Inviting a teammate or changing a subscription each counts as another.</p>${textLink('/sample-report/','See three examples')}</div></div></section>`+
 block('Launch and Pro','What’s covered',rows([
@@ -174,7 +179,7 @@ block('Launch and Pro','What’s covered',rows([
  ['Timing and limits','Business days start at kickoff with access ready. Code changes, full infrastructure coverage, formal pentest certificates and incident response are excluded.']
 ]))+
 block('Other ways to work','After your review',`<p>${small} Monthly allowances do not roll over.</p>${textLink('/continuous/','Continuous · $299 per month')}<br>${textLink('/agencies/','Agency · $1,199 per month')}<br>${textLink('/remediation/','Remediation · from $1,500')}`)+policy+questions(4))
-const offer=(path,k,h,p,plan,sections)=>page('/'+path+'/',k,p,title(k,h,p,btn('/contact/?plan='+plan,'Request '+plan,'red')+btn('/pricing/','Compare plans','outline'))+sections)
+const offer=(path,k,h,p,plan,sections)=>page('/'+path+'/',k,p,title(k,h,p,btn('/request/?plan='+plan,'Request '+plan,'red')+btn('/pricing/','Compare plans','outline'))+sections)
 offer('continuous','Continuous security reviews','Check what changed.','$299 per app per month after a paid baseline. Get one focused release review, a running record of open findings and a monthly summary.','Continuous',
 block('The monthly cycle','A human checks the decision.',rows([
  ['Send one change','Share an approved diff and the behavior that should stay true. For example, “A former member can no longer download a file.” '+small],
@@ -182,7 +187,7 @@ block('The monthly cycle','A human checks the decision.',rows([
  ['Keep a history','Each month you get the release record, remaining actions and changes to prior findings. If you submit nothing, the record says no new verification took place.']
 ]))+paragraph('Boundaries','For teams shipping regularly.','Tooling can compare inputs and help organize records. A reviewer decides what changed and signs off on each observation. There is no 24/7 monitoring, automatic repository connection or emergency response. Email questions are included while active. Cancel before renewal. Unused reviews expire monthly.','/demo/','Explore an example workspace'))
 offer('agencies','Security for agencies','An independent check before handoff.','$1,199 per month for up to five client apps. Pool three small change reviews each month and give each client a separate, shareable release summary.','Agency',
-block('Client delivery','One scope per client.',rows([
+paragraph('Free client handoff','Agree on one outcome.','Give a client a blank review brief. It includes a fictional example, an authorization checklist and a place to name the owner. No project details are attached.','/assets/agency-handoff.txt','Get the agency handoff')+block('Client delivery','One scope per client.',rows([
  ['Establish a baseline','Each app needs its own Launch or Pro review, billed separately. Start the portfolio with a Pro engagement. Your client must authorize the named systems, reviewers and recipients.'],
  ['Allocate the three checks','Send a change for any covered app. Each accepted change takes three business days with access ready. '+small],
  ['Hand off cleanly','We prepare a per-client summary, plus a monthly overview for your approved agency lead. Forward only the relevant summary. Co-branding is by agreement. No live dashboard or white-label certification is included.']
@@ -212,6 +217,7 @@ page('/faq/','Frequently asked questions','Practical questions about access, pri
 {
  const mail = '<a href="/contact/">the contact form</a>'
  const company = {cls:'company-page',cta:false}
+ page('/request/','Request an app security review','Choose your plan, describe the workflow and ask for availability. No payment or access required.',read('request.inc'),{...company,script:'request'})
  const inquiry = `<form action="https://kolvren-review.pages.dev/api/contact" method="post" id="inquiry" class="wrap">
  <div><label for="sender">Your name</label><input name="name" id="sender" autocomplete="name" required maxlength="80">
  <label for="reply">Your email</label><input type="email" name="email" autocomplete="email" id="reply" required maxlength="254">
@@ -263,11 +269,11 @@ page('/faq/','Frequently asked questions','Practical questions about access, pri
    title('Privacy policy / 17 December 2026','Your information.','You can read the guides, use the self-check and explore the demo without registering or providing contact details.')+
    block('While browsing','What stays on your device',rows([
      ['Readiness check and demo','The site keeps answers and demo changes in page memory. It sends no answers to Kolvren and creates no user account. Reloading resets the experience. Files you download and text you copy remain under your control.'],
-     ['Sharing','The default share text omits your answers, stack and results. You can choose to add the overall percentage and date. The detailed action plan contains your answers and is intended for private use.'],
-     ['Hosting and analytics','Hosting providers process requests to serve the site and limit abuse. The review site runs on Cloudflare Pages. This site sets no marketing cookies or third-party analytics scripts.']
+     ['Sharing','The public link contains no answers. Your editable developer brief and action plan are generated locally. Review them before sharing, especially if you have added your own information.'],
+     ['Hosting and analytics','Hosting providers process requests to serve the site and limit abuse. GitHub Pages hosts our site. We use Cloudflare for request storage and anonymous counts of visits, check progress, sample interactions, sharing actions and plan selections. A random session identifier and broad source category help count each step once per session. We exclude answers, free text and contact details from these counts. We use no advertising cookies.']
    ]))+
    block('Contact and projects','What you choose to send',rows([
-     ['Contact form','When you submit the form, Cloudflare processes your request and FormSubmit relays your name, email, topic and message to our inbox. We use these details to respond. Providers may retain records under their own policies. Read the <a href="https://formsubmit.co/privacy.pdf">FormSubmit privacy terms</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>. Do not send sensitive evidence.'],
+     ['Contact form','When you send a message or request, we store the fields you submit, source category, reference and status in Cloudflare D1 for follow-up. FormSubmit can receive a notification containing the reference and plan, without the contact details or message. We use a temporary rate limit to prevent abuse. Providers may retain records under their own policies. Read the <a href="https://formsubmit.co/privacy.pdf">FormSubmit privacy terms</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>. Do not send sensitive evidence.'],
      ['Project records','Before a paid review we agree on access, evidence, approved tools, recipients and deletion timing. Keep credentials and personal records out of inquiry emails. Project material is for the agreed engagement.'],
      ['Retention and requests',`We keep correspondence only as needed to handle the inquiry, engagement and applicable record obligations. To ask about access, correction or deletion of information held by Kolvren, use ${mail}. We may need to confirm your identity first.`]
    ])),company)
@@ -300,10 +306,18 @@ const guides=JSON.parse(read('guides.json'))
 const guideUrl=g=>'/guides/'+g.slug+'/'
 const checklist=`<a href="/assets/checklist.txt" download class="btn outline">${I('Download')} Launch checklist</a>`
 page('/resources/','Founder security guides and checklists','A practical library of launch checklists, platform-specific guides and security questions for founders using AI coding tools.',title('Resources','Founder security guides.','Pick your stack or a launch decision. Each guide ends with concrete steps you can take back to your team.',checklist)+`<div class="wrap library"><label for="guide-search">Search all guides</label><input type="search" id="guide-search" placeholder="Try Supabase or payments"><span role="status" id="matches">${guides.length} guides</span>${guides.map(g=>`<a href="${guideUrl(g)}" class="guide-link"><span class="mini">${esc(g.category)} / ${g.minutes} min</span><div><h2>${esc(g.title)}</h2><p>${esc(g.description)}</p></div>${I('ArrowUpRight',22)}</a>`).join('')}</div>`)
+const worked={
+ 'lovable-app-security':[1,'A Lovable client portal','Cedar and Birch each have a test invoice. The invoice page and its PDF should only open for the matching client.'],
+ 'supabase-security-review':[1,'A Supabase storage rule','A removed project member should lose access to private attachments along with the project record. Check both permissions.'],
+ 'cursor-app-security':[2,'A Cursor billing change','After a paid plan expires, the next scheduled export should stop even if a job was queued while the plan was active.'],
+ 'replit-app-security':[3,'A Replit release','Two fictional teams use an AI feature. Confirm that a team reaching its allowance leaves the other team’s budget intact.']
+}
 for(const g of guides){
+ const [id,caseTitle,example]=worked[g.slug]||[]
+ const caseBlock=id?`<aside class="guide-case"><span class="mini">Fictional example</span><h2>${caseTitle}</h2><p>${example}</p><div class="actions">${btn('/sample-report/?finding='+id,'See a related finding','outline')}${btn('/request/?plan=Launch&workflow='+['access','billing','ai'][id-1],'Request Launch · $499','red')}</div></aside>`:''
  const content=`<article class="wrap prose"><div class="intro"><div class="kick"><a href="/resources/">Guides</a> / ${esc(g.category)} / ${g.minutes} min</div><h1>${esc(g.title)}</h1><p class="lead">${esc(g.intro)}</p></div>
  ${g.sections.map(s=>`<h2>${esc(s.heading)}</h2><p>${esc(s.body)}</p><ul>${s.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`).join('')}
- <h2>Further reading</h2><ul>${g.sources.map(s=>`<li><a href="${esc(s.url)}">${esc(s.title)}</a></li>`).join('')}</ul>
+ ${caseBlock}<h2>Further reading</h2><ul>${g.sources.map(s=>`<li><a href="${esc(s.url)}">${esc(s.title)}</a></li>`).join('')}</ul>
  <div class="actions">${checklist}${btn('/resources/','More guides','outline')}</div></article>`
  page(guideUrl(g),g.title,g.description,content,{schema:{'@type':'Article',headline:g.title,description:g.description,author:{'@type':'Organization',name:'Kolvren'},mainEntityOfPage:domain+guideUrl(g)}})
 }
@@ -319,3 +333,13 @@ write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes.map(url=>`  <url><loc>${url}</loc></url>`).join('\n')}
 </urlset>`)
+
+// Match every page to its assets even when an earlier Safari session cached the previous release.
+const hashes=new Map()
+for(const destination of [...routes.map(url=>url.slice(domain.length+1)+'index.html'),'404.html','demo/index.html']){
+ const html=readFileSync(destination,'utf8').replace(/(href|src)="(\/[^"]+\.(?:js|css))"/g,(_,attr,src)=>{
+  if(!hashes.has(src))hashes.set(src,createHash('sha256').update(readFileSync(src.slice(1))).digest('hex').slice(0,12))
+  return attr+'="'+src+'?v='+hashes.get(src)+'"'
+ })
+ writeFileSync(destination,html)
+}

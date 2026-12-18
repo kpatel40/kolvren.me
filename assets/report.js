@@ -23,13 +23,13 @@
     return `<div class="finding"><div class="finding-head"><span class="mini">${id} / ${item.area}</span><span class="severity s${selected}">${item.severity}</span></div>
       <h3>${item.title}</h3><p>${item.impact}</p>
       ${!compact?`<h4>What we observed</h4><p>${item.evidence}</p>`:''}
-      <h4>Recommended fix</h4><p>${item.fix}</p>
+      <h4>Responsible team · ${item.owner}</h4><p>Review applies to this staging workflow only. Other releases and infrastructure are outside scope.</p><h4>Recommended fix</h4><p>${item.fix}</p>
       <details class="dev"><summary>${icon('CodeXml')} Developer checklist & AI prompt ${icon('ChevronDown')}</summary>
       <h4>Acceptance check</h4><p>${item.test}</p><h4>Prompt for your assistant</h4><p>${item.prompt}</p>
       <p>Use synthetic data and review every change before merging.</p></details>
       ${isDone?`<div class="passed">${icon('CircleCheck')} Sample retest passed · v1.8.1<p>${item.result}</p></div>`:''}
-      <div class="actions">${btn('phase',isDone?'Reset finding':portal&&!progress[selected]?'Request mock retest':progress[selected]?'Show retest result':'Simulate fix & retest',isDone?'mini-btn':'btn compact')}
-      ${compact?`<a class="more" href="/sample-report/?finding=${selected+1}">Full report ${icon('ArrowUpRight')}</a>`:''}</div></div>`
+      <div class="actions">${btn('phase',isDone?'Reset finding':portal&&!progress[selected]?'Request mock retest':progress[selected]?'Show retest result':'Simulate Pro retest',isDone?'mini-btn':'btn compact')}
+      ${compact?`<a class="more" href="/sample-report/?finding=${selected+1}">Full report ${icon('ArrowUpRight')}</a>`:''}</div><p class="report-limits">Launch includes self-retest instructions. Pro includes one combined reviewer retest requested within 30 days.</p><a class="more" href="/request/?plan=Launch&workflow=${['access','billing','ai'][selected]}">Request a review of ${['customer access','paid exports','AI usage'][selected]} →</a></div>`
   }
   function findings(){
     const n=progress.filter(v=>v===2).length
@@ -65,7 +65,7 @@
     <div class="tools">${tabs.map((t,i)=>`<button id="tab${i}" aria-pressed="${panel===t}">${t}</button>`).join('')}${!compact&&project===0?dl:''}</div>
     <div class="r-content">${overview()}</div>`
     tabs.forEach((t,i)=>byId('tab'+i).onclick=()=>{panel=t;render('tab'+i)})
-    issues.forEach((it,i)=>{const b=byId('issue'+i);if(b)b.onclick=()=>{selected=i;render(b.id)}})
+    issues.forEach((it,i)=>{const b=byId('issue'+i);if(b)b.onclick=()=>{selected=i;if(!portal)history.replaceState(null,'','?finding='+(i+1));render(b.id)}})
     if(byId('phase'))byId('phase').onclick=()=>{progress[selected]=progress[selected]===2?0:portal?progress[selected]+1:2;render('phase')}
     if(byId('next-task'))byId('next-task').onclick=()=>{task=(task+1)%5;render('next-task')}
     projects.forEach((p,i)=>{if(byId('project'+i))byId('project'+i).onclick=()=>{project=i;progress=states[i];panel='Findings';selected=0;render('tab0')}})
