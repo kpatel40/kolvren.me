@@ -11,7 +11,7 @@ const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-
 async function notice(env,ref,plan,test){
  if(!env.CONTACT_RECIPIENT)return 'manual'
  const label=plans[plan]?.[1]||'Question'
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11500)
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),24500)
  try{
   const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(env.CONTACT_RECIPIENT).replace('%40','@'),{
    method:'POST',redirect:'manual',signal:controller.signal,
