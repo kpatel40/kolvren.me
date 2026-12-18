@@ -22,3 +22,28 @@
 }
 #inquiry .btn:disabled{opacity:.75;cursor:wait}
 #inquiry #request-status{font-weight:550}
+
+/* The fragment link also opens the short form without JavaScript. */
+html:not(.agent-mode):not(:has(#agent-request:target)) .agent-only,
+:is(html.agent-mode,html:has(#agent-request:target)) .general-inquiry{display:none}
+:is(.agent-mode,:has(#agent-request:target)) .contact-heading{padding-block:clamp(30px,4vw,62px) 24px}
+.contact-heading .agent-price{margin-top:14px}
+#agent-request{padding:28px 0 66px;border-top:1px solid var(--line)}
+#agent-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6%}
+#agent-request label{display:block;font-size:15px;font-weight:550;margin-bottom:6px}
+#agent-request small{font-size:14px;color:var(--muted);font-weight:400;margin-left:4px}
+#agent-request :is(input,textarea){display:block;width:100%;min-width:0;min-height:46px;background:white;border:1px solid #818386;border-radius:7px;padding:10px 12px;margin-bottom:16px;font-size:16px;resize:vertical}
+#agent-fields p{font-size:14px;margin:10px 0}
+#agent-fields #agent-warning{margin:0 0 18px;padding-left:12px;border-left:3px solid var(--red);color:var(--ink)}
+#agent-fields button:disabled{opacity:.75;cursor:wait}
+#agent-status:not(:empty){margin-top:16px;max-width:52ch}
+#agent-status button{display:block;text-decoration:underline}
+#agent-status p{font-size:21px;letter-spacing:-.025em;line-height:1.45;color:var(--ink)}
+#agent-status strong{display:block;font:14px var(--mono);margin-top:16px}
+@media(max-width:800px){
+ #agent-fields{display:block}
+ #agent-request{padding-top:20px}
+ #agent-fields .btn{width:100%}
+ .contact-heading .agent-only{font-size:inherit}
+ .agent-mode .contact-heading h1{font-size:clamp(34px,9.1vw,44px)}
+}

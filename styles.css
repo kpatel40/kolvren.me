@@ -489,3 +489,56 @@ i.dot{background:currentColor}
  .verdict{min-height:110px}
 }
 @media(max-width:355px){.pitch .note{font-size:12px;gap:5px}.hot a b{font-size:10px}}
+
+/* Agent review pages use the same sections, report, and actions as app reviews. */
+.agent-mobile{display:none}
+.agent-band{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-block:clamp(30px,4vw,60px);border-bottom:1px solid var(--line)}
+.agent-band h2{font-size:clamp(24px,2.35vw,36px);line-height:1.17;letter-spacing:-.04em;max-width:36ch}
+.agent-band .btn,.agent-close .btn{flex:none}
+.agent-intro h1{max-width:23ch}
+.agent-intro .lead{max-width:60ch}
+.agent-price{max-width:72ch;font-size:clamp(16px,1.32vw,19px);margin-top:21px;letter-spacing:-.018em}
+.agent-price strong{font-weight:630;color:var(--ink)}
+.agent-close .agent-price strong{color:white}
+.agent-intro .actions,.agent-links{margin-top:26px}
+.agent-offer .checks li{font-size:17px}
+.agent-offer .checks .ico{color:#187052}
+.agent-record{margin-top:36px}
+.agent-example .summary h2,.agent-example .finding-list h2{font-size:25px;letter-spacing:-.035em;margin-bottom:12px}
+.agent-example .summary p{max-width:72ch}
+.agent-example .finding-list h2{grid-column:1/-1;padding:12px}
+.agent-example .finding-list a{display:block;padding:14px 12px;line-height:1.35;font-weight:540}
+.agent-example .finding-list .mini{display:block;font-size:11px;margin-bottom:5px}
+.agent-example .finding-list a:hover,.agent-example .finding:target{background:#fff9f5}
+.agent-example .finding:first-child{border:0}
+.agent-example .finding-head .mini{font-size:11px}
+.agent-example .mini-btn{min-height:44px}
+@media(min-width:951px) and (max-width:1210px){
+ nav,.navend{gap:14px}
+ .bar{gap:12px}
+}
+@media(max-width:950px){
+ .agent-mobile{display:flex;align-items:center;margin-left:auto;min-height:44px;font-size:14px;font-weight:520}
+ .navend{margin-left:0}
+ nav .agent-nav{display:none}
+}
+@media(max-width:740px){
+ .agent-band{flex-direction:column;align-items:start;gap:22px}
+ .agent-intro{padding-block:36px}
+ .agent-intro h1{font-size:clamp(35px,9.8vw,48px);line-height:1.06}
+ .agent-intro .lead{font-size:17px;line-height:1.46;margin-top:16px}
+ .agent-price{margin-top:16px;line-height:1.45}
+ .agent-offer .section{padding-block:42px;gap:24px}
+ .agent-intro .actions{margin-top:22px;gap:10px}
+}
+@media(max-width:510px){
+ .navend{display:none}
+ .agent-mobile{margin-right:9px}
+ .agent-band .btn,.agent-intro .btn,.agent-close .btn,.agent-links .btn{width:100%}
+ .agent-example .finding-head .mini{letter-spacing:.03em;font-size:10px}
+}
+@media print{
+ .agent-example .finding{break-inside:avoid}
+ .agent-example .findings{display:block}
+ .agent-example .finding-list,.agent-example .mini-btn{display:none}
+}

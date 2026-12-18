@@ -36,7 +36,7 @@
 // Minimal operational counts. One row per event per anonymous tab session.
 ;(() => {
  const url=new URL(location.href)
- if(location.pathname==='/contact/'&&['Launch','Pro','Continuous','Agency','Remediation'].includes(url.searchParams.get('plan'))){
+ if(document.querySelector('#inquiry')&&['Launch','Pro','Continuous','Agency','Remediation'].includes(url.searchParams.get('plan'))){
   location.replace('/request/'+url.search+url.hash);return
  }
  let sid='',source='unknown',tracking=false
@@ -63,8 +63,17 @@
   fetch('https://kolvren-review.pages.dev/api/events',{method:'POST',body:new URLSearchParams({event,sid,source}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})
  }
  window.kolvrenEvent('visit')
+ if(document.body.classList.contains('agent-offer'))window.kolvrenEvent('agent_view')
  if(location.pathname==='/request/'&&url.searchParams.has('plan'))window.kolvrenEvent('plan_select')
  document.addEventListener('click',e=>{
+  const link=e.target.closest('a')
+  if(link&&link.origin===location.origin){
+   if(link.pathname==='/agent-security-review/')window.kolvrenEvent('agent_open')
+   if(link.pathname==='/contact/'&&link.search==='?plan=agent-review')window.kolvrenEvent('agent_request')
+   if(link.pathname==='/sample-report/agent/')window.kolvrenEvent('agent_sample')
+   if(link.pathname==='/assets/agent-buyer-summary.pdf')window.kolvrenEvent('agent_summary')
+   if(link.pathname==='/assets/agent-example.txt')window.kolvrenEvent('agent_download')
+  }
   if(e.target.closest('a[href^="/request/"]'))window.kolvrenEvent('plan_select')
   if(e.target.closest('.hot a,[data-report] button'))window.kolvrenEvent('sample_interaction')
  })
@@ -81,7 +90,7 @@
    const response=await fetch(form.action,{method:'POST',body:data,headers:{Accept:'application/json'},credentials:'omit',signal:abort.signal})
    const result=await response.json()
    if(response.ok&&result.accepted&&/^KV-[0-9A-F]{16}$/.test(result.ref)&&result.plan===data.get('topic'))onSuccess(result.ref)
-   else if(response.status===400)status.textContent='Check your email, date and description. Include at least 10 characters.'
+   else if(response.status===400)status.textContent=data.get('topic')==='agent-review'?'Check your work email, company, agent details and deadline.':'Check your email, date and description. Include at least 10 characters.'
    else if(response.status===429)status.textContent='Too many attempts. Wait five minutes and try again. Your details are still here.'
    else throw Error('unconfirmed')
   }catch{
